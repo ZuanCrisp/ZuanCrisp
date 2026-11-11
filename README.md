@@ -1,4 +1,4 @@
-<h3 align="center">Vibe Coders &amp; Open Source Collector&#39;s</h3>
+<h3 align="center">Vibe Coders &amp; Open Source Collector&#39;s</h3> 
 
 <p align="center">
   <a href="https://github.com/ZuanCrisp"><img src="https://badge.hokacristian.com/api/badge/social/github" alt="GitHub" /></a>
