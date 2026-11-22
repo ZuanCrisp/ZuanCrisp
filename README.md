@@ -7,10 +7,6 @@
 <h2 align="center">📊 GitHub Stats</h2>
 
 <p align="center">
-  <a href="https://github.com/ZuanCrisp"><img src="https://badge.hokacristian.com/api/github/streak?username=ZuanCrisp&amp;theme=tokyonight" alt="Contribution Streak card" /></a>
-</p>
-
-<p align="center">
   <a href="https://github.com/ZuanCrisp"><img src="https://badge.hokacristian.com/api/github/stats?username=ZuanCrisp&amp;theme=tokyonight" alt="GitHub Stats card" /></a>
 </p>
 
