@@ -229,6 +229,9 @@
   .tt-seg button[aria-pressed="true"]{background:#fff;color:#000}
   .tt-seg button:disabled{cursor:not-allowed;color:#6b6b6b}
   .tt-note{text-align:center;margin:-10px 0 18px;font-size:.8rem;color:#8a8a8a}
+  .tt-g{font-family:var(--mono);margin-right:6px;opacity:.75}
+  .tt-quote-by{margin-top:18px;font-size:.86rem;color:#a3a3a3}
+  .tt-quote-by b{color:#fff;font-weight:600}
   .tt-panel{max-width:900px;margin:0 auto;border:1px solid #232323;border-radius:24px;background:#0b0b0b;transition:border-color .2s}
   .tt-panel:focus-within{border-color:rgba(95,212,208,.55)}
   .tt-stage{position:relative;padding:26px clamp(20px,4vw,36px) 30px;cursor:text}
@@ -422,22 +425,24 @@
       </div>
 
       <div class="tt-bar">
-        <div class="tt-seg" role="group" aria-label="Text to type">
-          <button type="button" data-ttmode="common" aria-pressed="true">Common words</button>
-          <button type="button" data-ttmode="repos" aria-pressed="false" disabled>My repo names</button>
+        <div class="tt-seg" role="group" aria-label="Extras">
+          <button type="button" data-ttflag="punct" aria-pressed="false"><span class="tt-g" aria-hidden="true">@</span>punctuation</button>
+          <button type="button" data-ttflag="nums" aria-pressed="false"><span class="tt-g" aria-hidden="true">#</span>numbers</button>
+          <button type="button" data-ttflag="repos" aria-pressed="false" disabled>repo names</button>
         </div>
-        <div class="tt-seg" role="group" aria-label="Test length">
-          <button type="button" data-tttime="15" aria-pressed="false">15s</button>
-          <button type="button" data-tttime="30" aria-pressed="true">30s</button>
-          <button type="button" data-tttime="60" aria-pressed="false">60s</button>
+        <div class="tt-seg" role="group" aria-label="Test mode">
+          <button type="button" data-ttmode="time" aria-pressed="true">time</button>
+          <button type="button" data-ttmode="words" aria-pressed="false">words</button>
+          <button type="button" data-ttmode="quote" aria-pressed="false">quote</button>
         </div>
+        <div class="tt-seg" role="group" aria-label="Test length" id="ttOpts"></div>
       </div>
       <p class="tt-note" id="ttRepoNote">Loading repo names from GitHub.</p>
 
       <div class="tt-panel" id="ttPanel">
         <div class="tt-stage" id="ttStage">
           <div class="tt-meta">
-            <span class="tt-time" id="ttTime" aria-label="Seconds left">30</span>
+            <span class="tt-time" id="ttTime">30</span>
             <span class="tt-live"><b id="ttWpm">0</b> wpm</span>
             <span class="tt-hint"><kbd>Esc</kbd> restarts with new text</span>
           </div>
@@ -461,8 +466,10 @@
             <span><b id="ttAcc">0%</b>accuracy</span>
             <span><b id="ttRaw">0</b>raw wpm</span>
             <span><b id="ttChars">0 / 0 / 0 / 0</b>correct / wrong / extra / missed</span>
-            <span><b id="ttLen">30s</b>test length</span>
+            <span><b id="ttLen">time 30</b>test</span>
+            <span><b id="ttDur">0s</b>duration</span>
           </div>
+          <p class="tt-quote-by" id="ttQuoteBy" hidden></p>
           <p class="tt-best" id="ttBest"></p>
           <div class="tt-actions">
             <button type="button" class="tt-btn primary" id="ttNext">Next test</button>
@@ -716,25 +723,80 @@
     var inner = document.getElementById("ttInner"), wordsBox = document.getElementById("ttWords");
     var caret = document.getElementById("ttCaret"), input = document.getElementById("ttInput");
     var timeEl = document.getElementById("ttTime"), liveEl = document.getElementById("ttWpm");
-    var result = document.getElementById("ttResult"), repoBtn = document.querySelector('[data-ttmode="repos"]');
-    var repoNote = document.getElementById("ttRepoNote");
+    /* kutipan asli dengan sumbernya; panjang dikelompokkan seperti Monkeytype: 0-100, 101-300, 301-600, 601+ */
+    var QUOTES = [
+      {t:"Simplicity is prerequisite for reliability.", by:"Edsger W. Dijkstra"},
+      {t:"Talk is cheap. Show me the code.", by:"Linus Torvalds"},
+      {t:"Programs must be written for people to read, and only incidentally for machines to execute.", by:"Harold Abelson and Gerald Jay Sussman, Structure and Interpretation of Computer Programs"},
+      {t:"All the world's a stage, and all the men and women merely players.", by:"William Shakespeare, As You Like It"},
+      {t:"The only way to do great work is to love what you do.", by:"Steve Jobs, Stanford commencement address (2005)"},
+      {t:"Any fool can write code that a computer can understand. Good programmers write code that humans can understand.", by:"Martin Fowler, Refactoring"},
+      {t:"We should forget about small efficiencies, say about 97% of the time: premature optimization is the root of all evil.", by:"Donald Knuth, Structured Programming with go to Statements (1974)"},
+      {t:"It is a truth universally acknowledged, that a single man in possession of a good fortune, must be in want of a wife.", by:"Jane Austen, Pride and Prejudice"},
+      {t:"Two roads diverged in a yellow wood, and sorry I could not travel both and be one traveler, long I stood and looked down one as far as I could to where it bent in the undergrowth.", by:"Robert Frost, The Road Not Taken"},
+      {t:"I went to the woods because I wished to live deliberately, to front only the essential facts of life, and see if I could not learn what it had to teach, and not, when I came to die, discover that I had not lived.", by:"Henry David Thoreau, Walden"},
+      {t:"It was the best of times, it was the worst of times, it was the age of wisdom, it was the age of foolishness, it was the epoch of belief, it was the epoch of incredulity, it was the season of Light, it was the season of Darkness, it was the spring of hope, it was the winter of despair, we had everything before us, we had nothing before us, we were all going direct to Heaven, we were all going direct the other way.", by:"Charles Dickens, A Tale of Two Cities"},
+      {t:"Four score and seven years ago our fathers brought forth on this continent, a new nation, conceived in Liberty, and dedicated to the proposition that all men are created equal. Now we are engaged in a great civil war, testing whether that nation, or any nation so conceived and so dedicated, can long endure. We are met on a great battle-field of that war. We have come to dedicate a portion of that field, as a final resting place for those who here gave their lives that that nation might live. It is altogether fitting and proper that we should do this.", by:"Abraham Lincoln, Gettysburg Address (1863), opening"},
+      {t:"When in the Course of human events, it becomes necessary for one people to dissolve the political bands which have connected them with another, and to assume among the powers of the earth, the separate and equal station to which the Laws of Nature and of Nature's God entitle them, a decent respect to the opinions of mankind requires that they should declare the causes which impel them to the separation. We hold these truths to be self-evident, that all men are created equal, that they are endowed by their Creator with certain unalienable Rights, that among these are Life, Liberty and the pursuit of Happiness.", by:"United States Declaration of Independence (1776)"},
+      {t:"But, in a larger sense, we can not dedicate, we can not consecrate, we can not hallow this ground. The brave men, living and dead, who struggled here, have consecrated it, far above our poor power to add or detract. The world will little note, nor long remember what we say here, but it can never forget what they did here. It is for us the living, rather, to be dedicated here to the unfinished work which they who fought here have thus far so nobly advanced. It is rather for us to be here dedicated to the great task remaining before us, that from these honored dead we take increased devotion to that cause for which they gave the last full measure of devotion, that we here highly resolve that these dead shall not have died in vain, that this nation, under God, shall have a new birth of freedom, and that government of the people, by the people, for the people, shall not perish from the earth.", by:"Abraham Lincoln, Gettysburg Address (1863), closing"}
+    ];
+    var GROUPS = {short:[0,100], medium:[101,300], long:[301,600], thicc:[601,99999]};
+    var OPTS = {
+      time:  [["15","15"],["30","30"],["60","60"],["120","120"]],
+      words: [["10","10"],["25","25"],["50","50"],["100","100"]],
+      quote: [["all","all"],["short","short"],["medium","medium"],["long","long"],["thicc","thicc"]]
+    };
 
-    var mode = "common", duration = 30, repoWords = [];
+    var result = document.getElementById("ttResult");
+    var repoNote = document.getElementById("ttRepoNote"), optsEl = document.getElementById("ttOpts");
+
+    var mode = "time", opt = {time:"30", words:"25", quote:"all"};
+    var flags = {punct:false, nums:false, repos:false}, repoWords = [], quote = null;
     var words = [], typed = [], wi = 0, shift = 0;
-    var started = false, done = false, t0 = 0, timer = 0;
+    var started = false, done = false, t0 = 0, timer = 0, endAt = 0;
     var keys = 0, wrongKeys = 0, samples = [], errBySec = [];
 
-    function pick(src, prev){
-      var w = src[Math.floor(Math.random() * src.length)];
+    function rnd(n){ return Math.floor(Math.random() * n); }
+    function cap(w){ return w.charAt(0).toUpperCase() + w.slice(1); }
+    var sentenceStart = true;
+    function makeWord(prev){
+      var src = flags.repos && repoWords.length ? repoWords : COMMON;
+      var w = src[rnd(src.length)];
       if (w === prev && src.length > 1) w = src[(src.indexOf(w) + 1) % src.length];
+      if (flags.nums && Math.random() < 0.15) w = String(rnd(Math.random() < 0.5 ? 100 : 10000));
+      if (flags.punct){
+        if (sentenceStart) w = cap(w);
+        sentenceStart = false;
+        var r = Math.random();
+        if (r < 0.10) w += ",";
+        else if (r < 0.16){ w += "."; sentenceStart = true; }
+        else if (r < 0.18){ w += "?"; sentenceStart = true; }
+        else if (r < 0.20){ w += "!"; sentenceStart = true; }
+        else if (r < 0.22) w += ";";
+        else if (r < 0.24) w += ":";
+        else if (r < 0.26) w = "\"" + w + "\"";
+        else if (r < 0.27) w = "(" + w + ")";
+        else if (r < 0.28) w = "-";
+      }
       return w;
     }
     function addWords(n){
-      var src = mode === "repos" && repoWords.length ? repoWords : COMMON;
       for (var i = 0; i < n; i++){
-        words.push(pick(src, words[words.length - 1]));
+        words.push(makeWord(words[words.length - 1]));
         inner.appendChild(wordEl(words.length - 1));
       }
+    }
+    function pickQuote(){
+      var g = GROUPS[opt.quote], pool = QUOTES.filter(function(q){ return !g || (q.t.length >= g[0] && q.t.length <= g[1]); });
+      var q = pool[rnd(pool.length)];
+      if (pool.length > 1 && quote && q === quote) q = pool[(pool.indexOf(q) + 1) % pool.length];
+      return q;
+    }
+    function isTimed(){ return mode === "time"; }
+    function total(){ return mode === "words" ? parseInt(opt.words, 10) : words.length; }
+    function showProgress(){
+      if (isTimed()) return;
+      timeEl.textContent = Math.min(wi, total()) + "/" + total();
     }
     function wordEl(i){
       var el = document.createElement("span");
@@ -783,11 +845,16 @@
       if (keep){
         words = keep;
         words.forEach(function(w, i){ inner.appendChild(wordEl(i)); });
+      } else if (mode === "quote"){
+        quote = pickQuote();
+        words = quote.t.split(" ");
+        words.forEach(function(w, i){ inner.appendChild(wordEl(i)); });
       } else {
-        addWords(90);
+        sentenceStart = true;
+        addWords(mode === "words" ? parseInt(opt.words, 10) : 90);
       }
       input.value = "";
-      timeEl.textContent = duration;
+      timeEl.textContent = isTimed() ? opt.time : "0/" + total();
       liveEl.textContent = "0";
       stage.classList.remove("running");
       stage.hidden = false;
@@ -802,23 +869,27 @@
       if (words[wi].indexOf(cur) === 0) c += cur.length;
       return c;
     }
-    function elapsed(){ return Math.min(duration, (performance.now() - t0) / 1000); }
+    function elapsed(){
+      var e = ((endAt || performance.now()) - t0) / 1000;
+      return isTimed() ? Math.min(parseInt(opt.time, 10), e) : e;
+    }
 
     function start(){
       started = true;
+      endAt = 0;
       t0 = performance.now();
       stage.classList.add("running");
       timer = setInterval(tick, 100);
     }
     function tick(){
-      var el = elapsed();
-      timeEl.textContent = Math.max(0, Math.ceil(duration - el));
+      var el = elapsed(), dur = parseInt(opt.time, 10);
+      if (isTimed()) timeEl.textContent = Math.max(0, Math.ceil(dur - el));
       if (el >= 1) liveEl.textContent = Math.round(correctChars() / 5 / (el / 60));
       while (samples.length < Math.floor(el)){
         var s = samples.length + 1;
         samples.push(Math.round(correctChars() / 5 / (s / 60)));
       }
-      if (el >= duration) finish();
+      if (isTimed() && el >= dur) finish();
     }
 
     function setTyped(v){
@@ -840,7 +911,14 @@
       wi++;
       typed[wi] = "";
       paint(inner.children[wi - 1], wi - 1);
-      if (words.length - wi < 40) addWords(40);
+      if (isTimed() && words.length - wi < 40) addWords(40);
+      showProgress();
+    }
+    /* mode words/quote selesai saat kata terakhir benar, atau spasi setelah kata terakhir */
+    function lastWordDone(){
+      if (isTimed()) return false;
+      if (wi >= words.length) return true;
+      return wi === words.length - 1 && typed[wi] === words[wi];
     }
 
     input.addEventListener("input", function(){
@@ -855,10 +933,12 @@
       for (var p = 0; p < parts.length - 1; p++){
         if (parts[p] === "" && !(typed[wi] || "")) continue;
         setTyped(parts[p]);
+        if (!isTimed() && wi === words.length - 1){ keys++; if (typed[wi] !== words[wi]){ wrongKeys++; mark(); } finish(); return; }
         nextWord();
       }
       setTyped(parts[parts.length - 1]);
       input.value = typed[wi];
+      if (lastWordDone()){ finish(); return; }
       placeCaret();
     });
 
@@ -884,7 +964,12 @@
     function finish(){
       done = true;
       clearInterval(timer);
-      var mins = duration / 60;
+      endAt = performance.now();
+      var secs = Math.max(elapsed(), 0.5), mins = secs / 60;
+      while (samples.length < Math.ceil(secs)){
+        var s = samples.length + 1;
+        samples.push(Math.round(correctChars() / 5 / (Math.min(s, secs) / 60)));
+      }
       var net = Math.round(correctChars() / 5 / mins);
       var raw = Math.round(keys / 5 / mins);
       var acc = keys ? Math.round((keys - wrongKeys) / keys * 100) : 0;
@@ -904,10 +989,20 @@
       document.getElementById("ttAcc").textContent = acc + "%";
       document.getElementById("ttRaw").textContent = raw;
       document.getElementById("ttChars").textContent = ok + " / " + bad + " / " + extra + " / " + missed;
-      document.getElementById("ttLen").textContent = duration + "s";
-      drawChart();
+      var label = mode + " " + opt[mode] + (mode !== "quote" && flags.punct ? " @" : "") + (mode !== "quote" && flags.nums ? " #" : "") + (mode !== "quote" && flags.repos ? " repos" : "");
+      document.getElementById("ttLen").textContent = label;
+      document.getElementById("ttDur").textContent = (Math.round(secs * 10) / 10) + "s";
+      var by = document.getElementById("ttQuoteBy");
+      by.hidden = mode !== "quote";
+      if (mode === "quote"){
+        by.textContent = "Quote from ";
+        var b = document.createElement("b");
+        b.textContent = quote.by;
+        by.appendChild(b);
+      }
+      drawChart(secs);
 
-      var bestEl = document.getElementById("ttBest"), key = "tt-best:" + mode + ":" + duration, best = 0;
+      var bestEl = document.getElementById("ttBest"), key = "tt-best:" + label.replace(/ /g, ":"), best = 0;
       try { best = parseInt(localStorage.getItem(key), 10) || 0; } catch (e) {}
       bestEl.classList.remove("new");
       if (net > best && net > 0){
@@ -924,7 +1019,7 @@
       document.getElementById("ttNext").focus({preventScroll:true});
     }
 
-    function drawChart(){
+    function drawChart(secs){
       var svg = document.getElementById("ttChart"), W = 600, H = 170, L = 34, R = 10, T = 12, B = 26;
       var data = samples.length ? samples : [0];
       var max = Math.max(10, Math.ceil(Math.max.apply(null, data) / 10) * 10);
@@ -945,7 +1040,7 @@
       add("text", {x:L - 8, y:y(max) + 4, "text-anchor":"end"}, max);
       add("text", {x:L - 8, y:y(0) + 4, "text-anchor":"end"}, 0);
       add("text", {x:L, y:H - 6}, "1s");
-      add("text", {x:W - R, y:H - 6, "text-anchor":"end"}, duration + "s");
+      add("text", {x:W - R, y:H - 6, "text-anchor":"end"}, Math.ceil(secs) + "s");
       add("path", {d:"M" + x(0) + "," + y(0) + " L" + pts.join(" L") + " L" + x(data.length - 1) + "," + y(0) + " Z", fill:"rgba(95,212,208,.10)"});
       add("polyline", {points:pts.join(" "), fill:"none", stroke:"#5fd4d0", "stroke-width":2.5, "stroke-linejoin":"round", "stroke-linecap":"round"});
       for (var s = 0; s < data.length; s++){
@@ -953,20 +1048,48 @@
       }
     }
 
+    var flagBtns = document.querySelectorAll("[data-ttflag]");
+    function syncFlags(){
+      flagBtns.forEach(function(b){
+        var f = b.getAttribute("data-ttflag");
+        b.setAttribute("aria-pressed", flags[f] ? "true" : "false");
+        /* quote memakai teks aslinya, jadi opsi tambahan dimatikan di mode quote */
+        b.disabled = mode === "quote" || (f === "repos" && repoWords.length < 3);
+      });
+    }
+    function renderOpts(){
+      optsEl.textContent = "";
+      OPTS[mode].forEach(function(o){
+        var b = document.createElement("button");
+        b.type = "button";
+        b.textContent = o[1];
+        b.setAttribute("aria-pressed", opt[mode] === o[0] ? "true" : "false");
+        b.addEventListener("click", function(){
+          opt[mode] = o[0];
+          renderOpts();
+          reset(false); input.focus();
+        });
+        optsEl.appendChild(b);
+      });
+      optsEl.setAttribute("aria-label", mode === "time" ? "Test length in seconds" : mode === "words" ? "Number of words" : "Quote length");
+    }
+    flagBtns.forEach(function(b){
+      b.addEventListener("click", function(){
+        var f = b.getAttribute("data-ttflag");
+        flags[f] = !flags[f];
+        syncFlags();
+        reset(false); input.focus();
+      });
+    });
     document.querySelectorAll("[data-ttmode]").forEach(function(b){
       b.addEventListener("click", function(){
         mode = b.getAttribute("data-ttmode");
         document.querySelectorAll("[data-ttmode]").forEach(function(o){ o.setAttribute("aria-pressed", o === b ? "true" : "false"); });
+        renderOpts(); syncFlags();
         reset(false); input.focus();
       });
     });
-    document.querySelectorAll("[data-tttime]").forEach(function(b){
-      b.addEventListener("click", function(){
-        duration = parseInt(b.getAttribute("data-tttime"), 10);
-        document.querySelectorAll("[data-tttime]").forEach(function(o){ o.setAttribute("aria-pressed", o === b ? "true" : "false"); });
-        reset(false); input.focus();
-      });
-    });
+    renderOpts(); syncFlags();
     document.getElementById("ttNext").addEventListener("click", function(){ reset(false); input.focus(); });
     document.getElementById("ttRetry").addEventListener("click", function(){ reset(true); input.focus(); });
 
@@ -975,11 +1098,11 @@
     return {
       repos: function(list){
         repoWords = list.map(function(r){ return r.name; });
-        if (repoWords.length < 3){ repoNote.textContent = "Not enough public repos yet for the repo names mode."; return; }
-        repoBtn.disabled = false;
+        if (repoWords.length < 3){ repoNote.textContent = "Not enough public repos yet for the repo names option."; return; }
+        syncFlags();
         repoNote.hidden = true;
       },
-      reposFailed: function(){ repoNote.textContent = "Repo names could not be loaded right now, so that mode is off."; }
+      reposFailed: function(){ repoNote.textContent = "Repo names could not be loaded right now, so that option is off."; }
     };
   })();
 
