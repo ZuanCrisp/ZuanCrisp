@@ -1,10 +1,10 @@
 <!DOCTYPE html>
-<html lang="id">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Zuan · ZuanCrisp</title>
-<meta name="description" content="Halaman pribadi Zuan: project dan kode di GitHub.">
+<meta name="description" content="Personal website of Zuan, featuring projects and code on GitHub.">
 <meta name="theme-color" content="#000000">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23000'/%3E%3Ctext x='32' y='45' font-size='38' font-family='sans-serif' font-weight='700' text-anchor='middle' fill='white'%3E%2F%3C/text%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -207,11 +207,11 @@
 </head>
 <body>
 
-<nav class="nav" aria-label="Navigasi utama">
-  <a class="brand" href="#top" aria-label="Beranda">/zuan</a>
+<nav class="nav" aria-label="Main navigation">
+  <a class="brand" href="#top" aria-label="Home">/zuan</a>
   <ul>
-    <li><a href="#project">Project</a></li>
-    <li><a href="#kontak">Kontak</a></li>
+    <li><a href="#projects">Projects</a></li>
+    <li><a href="#contact">Contact</a></li>
     <li><a href="https://github.com/ZuanCrisp" target="_blank" rel="noopener">GitHub</a></li>
   </ul>
   <a class="right" href="https://github.com/ZuanCrisp" target="_blank" rel="noopener">
@@ -225,33 +225,33 @@
     <span class="band b1"></span><span class="band b2"></span><span class="band b3"></span><span class="band b4"></span><span class="band b5"></span>
   </div>
 
-  <h1 class="rise r1">Halo, saya <span id="name">Zuan</span>.</h1>
-  <p class="sub rise r2" id="bio">Project dan kode yang saya bangun, dikumpulkan dalam satu halaman sederhana.</p>
+  <h1 class="rise r1">Hello, I'm <span id="name">Zuan</span>.</h1>
+  <p class="sub rise r2" id="bio">A collection of the projects and code I have built, presented in one simple page.</p>
 
   <div class="cmd rise r3">
     <span id="cmdText">github.com/ZuanCrisp</span>
-    <button type="button" id="copyBtn" aria-label="Salin alamat GitHub">
+    <button type="button" id="copyBtn" aria-label="Copy GitHub address">
       <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/></svg>
     </button>
   </div>
-  <a class="chip rise r4" href="#project">Mau lihat karya saya? <b>Lihat project</b> ›</a>
+  <a class="chip rise r4" href="#projects">Interested in my work? <b>View projects</b> ›</a>
 
-  <p class="hero-note">Halaman ini mengambil data langsung dari GitHub, jadi selalu terbaru.</p>
+  <p class="hero-note">This page retrieves its data directly from GitHub, so it is always up to date.</p>
 </header>
 
 <main>
-  <section class="light" id="project" aria-labelledby="projTitle">
+  <section class="light" id="projects" aria-labelledby="projTitle">
     <div class="inner">
       <div class="head">
-        <span class="eyebrow"><span>Bagian 01</span><i></i><span>Project</span></span>
-        <h2 id="projTitle">Karya <mark>terbaru.</mark></h2>
-        <p class="lede">Repo publik yang paling baru saya kerjakan, diambil otomatis dari GitHub.</p>
+        <span class="eyebrow"><span>Section 01</span><i></i><span>Projects</span></span>
+        <h2 id="projTitle">Recent <mark>work.</mark></h2>
+        <p class="lede">My most recently updated public repositories, retrieved automatically from GitHub.</p>
         <p class="stats" id="stats" hidden></p>
       </div>
 
-      <div class="seg" role="group" aria-label="Urutkan project">
-        <button type="button" data-sort="recent" aria-pressed="true">Terbaru</button>
-        <button type="button" data-sort="stars" aria-pressed="false">Terpopuler</button>
+      <div class="seg" role="group" aria-label="Sort projects">
+        <button type="button" data-sort="recent" aria-pressed="true">Recent</button>
+        <button type="button" data-sort="stars" aria-pressed="false">Most popular</button>
         <button type="button" data-sort="az" aria-pressed="false">A–Z</button>
       </div>
 
@@ -261,17 +261,17 @@
     </div>
   </section>
 
-  <section class="dark" id="kontak" aria-labelledby="ctaTitle">
+  <section class="dark" id="contact" aria-labelledby="ctaTitle">
     <div class="teal">
-      <img id="avatar" src="https://github.com/ZuanCrisp.png?size=200" alt="Foto profil Zuan" width="76" height="76" onerror="this.style.display='none'">
-      <h2 id="ctaTitle">Ada ide? Ayo ngobrol.</h2>
-      <p>Cara paling mudah menghubungi saya dan melihat semua karya ada di GitHub.</p>
-      <a class="btn" href="https://github.com/ZuanCrisp" target="_blank" rel="noopener">Buka GitHub <span aria-hidden="true">→</span></a>
+      <img id="avatar" src="https://github.com/ZuanCrisp.png?size=200" alt="Profile photo of Zuan" width="76" height="76" onerror="this.style.display='none'">
+      <h2 id="ctaTitle">Have an idea? Let's connect.</h2>
+      <p>The best way to reach me and explore all of my work is through GitHub.</p>
+      <a class="btn" href="https://github.com/ZuanCrisp" target="_blank" rel="noopener">Visit GitHub <span aria-hidden="true">→</span></a>
     </div>
   </section>
 </main>
 
-<footer>© <span id="year"></span> Zuan · dibuat dengan HTML sederhana</footer>
+<footer>© <span id="year"></span> Zuan · Built with plain HTML</footer>
 
 <a class="float" href="https://github.com/ZuanCrisp" target="_blank" rel="noopener">
   <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg>
@@ -292,9 +292,9 @@
   copyBtn.addEventListener("click", function(){
     var text = "https://github.com/" + USER;
     function done(){
-      copyBtn.setAttribute("aria-label", "Tersalin");
+      copyBtn.setAttribute("aria-label", "Copied");
       copyBtn.style.opacity = 1;
-      setTimeout(function(){ copyBtn.setAttribute("aria-label", "Salin alamat GitHub"); copyBtn.style.opacity = ""; }, 1600);
+      setTimeout(function(){ copyBtn.setAttribute("aria-label", "Copy GitHub address"); copyBtn.style.opacity = ""; }, 1600);
     }
     try {
       navigator.clipboard.writeText(text).then(done, function(){});
@@ -310,7 +310,7 @@
   }
 
   function fmtDate(iso){
-    try { return new Date(iso).toLocaleDateString("id-ID", {day:"numeric", month:"short", year:"numeric"}); }
+    try { return new Date(iso).toLocaleDateString("en-US", {day:"numeric", month:"short", year:"numeric"}); }
     catch (e) { return ""; }
   }
 
@@ -332,7 +332,7 @@
     top.appendChild(h); top.appendChild(arrow);
 
     var p = document.createElement("p");
-    p.textContent = r.description || "Belum ada deskripsi.";
+    p.textContent = r.description || "No description provided.";
 
     var m = document.createElement("div");
     m.className = "meta";
@@ -349,7 +349,7 @@
     m.appendChild(s);
     if (r.pushed_at){
       var u = document.createElement("span");
-      u.textContent = "Diperbarui " + fmtDate(r.pushed_at);
+      u.textContent = "Updated " + fmtDate(r.pushed_at);
       m.appendChild(u);
     }
 
@@ -367,7 +367,7 @@
       list.sort(function(a,b){ return new Date(b.pushed_at) - new Date(a.pushed_at); });
     }
     list = list.slice(0, 9);
-    if (!list.length){ showMessage("Belum ada repo publik yang bisa ditampilkan."); return; }
+    if (!list.length){ showMessage("There are no public repositories to display yet."); return; }
     grid.innerHTML = "";
     list.forEach(function(r){ grid.appendChild(card(r)); });
   }
@@ -389,7 +389,7 @@
       if (u.name) document.getElementById("name").textContent = u.name.split(" ")[0];
       if (u.bio)  document.getElementById("bio").textContent = u.bio;
       var st = document.getElementById("stats");
-      st.textContent = u.public_repos + " repo publik · " + u.followers + " pengikut";
+      st.textContent = u.public_repos + (u.public_repos === 1 ? " public repository · " : " public repositories · ") + u.followers + (u.followers === 1 ? " follower" : " followers");
       st.hidden = false;
     })
     .catch(function(){});
@@ -402,7 +402,7 @@
       render();
     })
     .catch(function(){
-      showMessage("Daftar project belum bisa dimuat sekarang. Lihat langsung di GitHub ya.");
+      showMessage("Projects could not be loaded at the moment. Please visit GitHub to view them.");
     });
 })();
 </script>
