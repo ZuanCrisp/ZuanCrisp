@@ -216,6 +216,71 @@
   .skeleton{min-height:190px;border-radius:24px;background:linear-gradient(90deg,#f0f0f0,#fafafa,#f0f0f0);background-size:200% 100%;animation:shimmer 1.6s linear infinite}
   @keyframes shimmer{to{background-position:-200% 0}}
 
+  /* ---------- tes mengetik ---------- */
+  .typing{padding:clamp(80px,11vw,130px) 22px 0;--acc:#5fd4d0}
+  .typing .eyebrow{color:#a3a3a3}
+  .typing .eyebrow i{background:#fff}
+  .typing h2 mark{background:#fff;color:#000}
+  .typing .lede{color:#a3a3a3}
+  .tt-bar{margin:34px auto 22px;display:flex;flex-wrap:wrap;justify-content:center;gap:10px}
+  .tt-seg{display:flex;gap:4px;padding:4px;border-radius:999px;background:#141414;border:1px solid #262626}
+  .tt-seg button{min-height:40px;padding:0 16px;border-radius:999px;font-size:.84rem;font-weight:600;color:#a3a3a3;white-space:nowrap;transition:color .2s,background .2s}
+  .tt-seg button[aria-pressed="false"]:hover:not(:disabled){color:#fff}
+  .tt-seg button[aria-pressed="true"]{background:#fff;color:#000}
+  .tt-seg button:disabled{cursor:not-allowed;color:#6b6b6b}
+  .tt-note{text-align:center;margin:-10px 0 18px;font-size:.8rem;color:#8a8a8a}
+  .tt-panel{max-width:900px;margin:0 auto;border:1px solid #232323;border-radius:24px;background:#0b0b0b;transition:border-color .2s}
+  .tt-panel:focus-within{border-color:rgba(95,212,208,.55)}
+  .tt-stage{position:relative;padding:26px clamp(20px,4vw,36px) 30px;cursor:text}
+  .tt-meta{display:flex;align-items:baseline;gap:18px;margin-bottom:14px;font-variant-numeric:tabular-nums}
+  .tt-time{font-size:1.6rem;font-weight:700;color:var(--acc);min-width:2ch}
+  .tt-live{font-size:.86rem;color:#a3a3a3}
+  .tt-live b{color:#fff;font-weight:700}
+  .tt-hint{margin-left:auto;font-size:.78rem;color:#8a8a8a}
+  .tt-hint kbd{font-family:var(--mono);font-size:.74rem;padding:2px 6px;border:1px solid #333;border-radius:6px;color:#cfcfcf}
+  .tt-words{
+    position:relative;overflow:hidden;
+    font-family:var(--mono);font-size:clamp(1.15rem,2.4vw,1.5rem);line-height:1.75;height:5.25em;
+  }
+  .tt-inner{position:relative;transition:transform .18s ease}
+  .tt-word{display:inline-block;margin-right:.62em;color:#7a7a7a;text-decoration-thickness:2px;text-underline-offset:6px}
+  .tt-word.err{text-decoration-line:underline;text-decoration-color:#ff6b6b}
+  .tt-l.ok{color:#f2f2f2}
+  .tt-l.bad{color:#ff6b6b}
+  .tt-l.extra{color:#e05a5a}
+  .tt-caret{
+    position:absolute;left:0;top:0;width:2px;height:1.25em;border-radius:2px;background:var(--acc);
+    transition:transform .09s linear;pointer-events:none;
+  }
+  .tt-stage:not(.running) .tt-caret{animation:blink 1.05s steps(1) infinite}
+  @keyframes blink{50%{opacity:0}}
+  .tt-input{position:absolute;left:0;top:0;width:1px;height:1px;opacity:0;pointer-events:none;font-size:16px}
+  .tt-cover{
+    position:absolute;inset:0;z-index:2;display:grid;place-items:center;border-radius:24px;
+    background:rgba(11,11,11,.72);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);
+    color:#e6e6e6;font-weight:600;font-size:.95rem;
+  }
+  .tt-cover span{padding:12px 20px;border:1px solid #333;border-radius:999px;background:#0b0b0b;transition:border-color .2s}
+  .tt-cover:hover span{border-color:#666}
+  .tt-panel.focused .tt-cover{display:none}
+  .tt-result{padding:30px clamp(20px,4vw,36px) 28px}
+  .tt-score{display:grid;grid-template-columns:auto 1fr;gap:10px 34px;align-items:center}
+  .tt-big{display:flex;flex-direction:column;gap:2px}
+  .tt-big strong{font-size:clamp(3.4rem,9vw,5rem);line-height:1;font-weight:700;letter-spacing:-.04em;color:var(--acc);font-variant-numeric:tabular-nums}
+  .tt-big span{font-size:.84rem;color:#a3a3a3}
+  .tt-chart{width:100%;height:auto;display:block}
+  .tt-chart text{font-size:11px;fill:#8a8a8a;font-family:var(--font)}
+  .tt-facts{margin-top:22px;display:flex;flex-wrap:wrap;gap:10px 30px;font-size:.86rem;color:#a3a3a3}
+  .tt-facts b{display:block;color:#fff;font-size:1.15rem;font-weight:700;font-variant-numeric:tabular-nums}
+  .tt-best{margin-top:16px;font-size:.84rem;color:#a3a3a3}
+  .tt-best.new{color:var(--acc);font-weight:600}
+  .tt-actions{margin-top:22px;display:flex;flex-wrap:wrap;gap:10px}
+  .tt-btn{min-height:44px;padding:0 20px;border-radius:999px;font-weight:700;font-size:.88rem;border:1px solid #333;color:#fff;transition:border-color .2s,background .2s}
+  .tt-btn:hover{border-color:#777}
+  .tt-btn:active{background:#1a1a1a}
+  .tt-btn.primary{background:#fff;color:#000;border-color:#fff}
+  .tt-btn.primary:hover{background:#e6e6e6}
+
   /* ---------- kartu teal ---------- */
   .dark{padding:clamp(70px,10vw,120px) 22px clamp(50px,7vw,80px)}
   .teal{
@@ -270,6 +335,8 @@
     .nav.scrolled{padding:0 18px}
     .nav ul{display:none}
     .float{display:none}
+    .tt-hint{display:none}
+    .tt-score{grid-template-columns:1fr}
   }
   @media (prefers-reduced-motion:reduce){
     html{scroll-behavior:auto}
@@ -278,6 +345,8 @@
     .repo,.btn,.float,.nav{transition:none}
     .js .repo.reveal{opacity:1;translate:none;transition:none}
     .marquee{overflow-x:auto}
+    .tt-inner,.tt-caret{transition:none}
+    .tt-stage:not(.running) .tt-caret{animation:none}
   }
 </style>
 </head>
@@ -287,6 +356,7 @@
   <a class="brand" href="#top" aria-label="Home">/zuan</a>
   <ul>
     <li><a href="#projects">Projects</a></li>
+    <li><a href="#typing">Typing</a></li>
     <li><a href="#contact">Contact</a></li>
     <li><a href="https://github.com/ZuanCrisp" target="_blank" rel="noopener">GitHub</a></li>
   </ul>
@@ -340,6 +410,66 @@
 
       <div class="grid" id="repos" aria-live="polite">
         <div class="skeleton"></div><div class="skeleton"></div><div class="skeleton"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="typing" id="typing" aria-labelledby="typeTitle">
+    <div class="inner">
+      <div class="head">
+        <span class="eyebrow"><span>Section 02</span><i></i><span>Typing</span></span>
+        <h2 id="typeTitle">How fast <mark>do you type?</mark></h2>
+        <p class="lede">A short typing test built into this page. Pick a length, start typing, and your speed is measured as you go.</p>
+      </div>
+
+      <div class="tt-bar">
+        <div class="tt-seg" role="group" aria-label="Text to type">
+          <button type="button" data-ttmode="common" aria-pressed="true">Common words</button>
+          <button type="button" data-ttmode="repos" aria-pressed="false" disabled>My repo names</button>
+        </div>
+        <div class="tt-seg" role="group" aria-label="Test length">
+          <button type="button" data-tttime="15" aria-pressed="false">15s</button>
+          <button type="button" data-tttime="30" aria-pressed="true">30s</button>
+          <button type="button" data-tttime="60" aria-pressed="false">60s</button>
+        </div>
+      </div>
+      <p class="tt-note" id="ttRepoNote">Loading repo names from GitHub.</p>
+
+      <div class="tt-panel" id="ttPanel">
+        <div class="tt-stage" id="ttStage">
+          <div class="tt-meta">
+            <span class="tt-time" id="ttTime" aria-label="Seconds left">30</span>
+            <span class="tt-live"><b id="ttWpm">0</b> wpm</span>
+            <span class="tt-hint"><kbd>Esc</kbd> restarts with new text</span>
+          </div>
+          <div class="tt-words" id="ttWords" aria-hidden="true">
+            <div class="tt-inner" id="ttInner"></div>
+            <span class="tt-caret" id="ttCaret"></span>
+          </div>
+          <input class="tt-input" id="ttInput" type="text" aria-label="Type the words shown above" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false">
+          <button type="button" class="tt-cover" id="ttCover"><span>Click here, then start typing</span></button>
+        </div>
+
+        <div class="tt-result" id="ttResult" hidden>
+          <div class="tt-score">
+            <div class="tt-big" role="status" aria-live="polite">
+              <strong id="ttResWpm">0</strong>
+              <span>words per minute</span>
+            </div>
+            <svg class="tt-chart" id="ttChart" viewBox="0 0 600 170" role="img" aria-label="Words per minute over the test"></svg>
+          </div>
+          <div class="tt-facts">
+            <span><b id="ttAcc">0%</b>accuracy</span>
+            <span><b id="ttRaw">0</b>raw wpm</span>
+            <span><b id="ttChars">0 / 0 / 0 / 0</b>correct / wrong / extra / missed</span>
+            <span><b id="ttLen">30s</b>test length</span>
+          </div>
+          <p class="tt-best" id="ttBest"></p>
+          <div class="tt-actions">
+            <button type="button" class="tt-btn primary" id="ttNext">Next test</button>
+            <button type="button" class="tt-btn" id="ttRetry">Retry same text</button>
+          </div>
+        </div>
       </div>
     </div>
   </section>
@@ -570,6 +700,290 @@
     });
   });
 
+  /* ---------- tes mengetik ---------- */
+  var typing = (function(){
+    var COMMON = ("the be to of and in that have it for not on with he as you do at this but his by from they we say her she or an " +
+      "will my one all would there their what so up out if about who get which go me when make can like time no just him know take " +
+      "people into year your good some could them see other than then now look only come its over think also back after use two how " +
+      "our work first well way even new want because any these give day most us very find long down many where through still should " +
+      "each life part place hand old point same high world feel while last never under might great house small number again home " +
+      "little end along right without move kind name line turn open learn start show every ask play run keep help talk read write " +
+      "change form light word near city tree food sea late hard real left sound side follow water list close idea body music color " +
+      "stand sun question fish area mark dog horse bird problem room knew since ever piece told friend easy heard order red door sure " +
+      "become top ship across today during short better best low hours black whole measure remember early reached river table plan " +
+      "field story note voice paper street simple quiet travel window morning above below rest letter warm cold summer winter").split(" ");
+
+    var stage = document.getElementById("ttStage"), panel = document.getElementById("ttPanel");
+    var inner = document.getElementById("ttInner"), wordsBox = document.getElementById("ttWords");
+    var caret = document.getElementById("ttCaret"), input = document.getElementById("ttInput");
+    var timeEl = document.getElementById("ttTime"), liveEl = document.getElementById("ttWpm");
+    var result = document.getElementById("ttResult"), repoBtn = document.querySelector('[data-ttmode="repos"]');
+    var repoNote = document.getElementById("ttRepoNote");
+
+    var mode = "common", duration = 30, repoWords = [];
+    var words = [], typed = [], wi = 0, shift = 0;
+    var started = false, done = false, t0 = 0, timer = 0;
+    var keys = 0, wrongKeys = 0, samples = [], errBySec = [];
+
+    function pick(src, prev){
+      var w = src[Math.floor(Math.random() * src.length)];
+      if (w === prev && src.length > 1) w = src[(src.indexOf(w) + 1) % src.length];
+      return w;
+    }
+    function addWords(n){
+      var src = mode === "repos" && repoWords.length ? repoWords : COMMON;
+      for (var i = 0; i < n; i++){
+        words.push(pick(src, words[words.length - 1]));
+        inner.appendChild(wordEl(words.length - 1));
+      }
+    }
+    function wordEl(i){
+      var el = document.createElement("span");
+      el.className = "tt-word";
+      paint(el, i);
+      return el;
+    }
+    function paint(el, i){
+      var w = words[i], t = typed[i] || "";
+      el.textContent = "";
+      for (var k = 0; k < Math.max(w.length, t.length); k++){
+        var s = document.createElement("span");
+        s.className = "tt-l";
+        if (k < w.length){
+          s.textContent = w[k];
+          if (k < t.length) s.classList.add(t[k] === w[k] ? "ok" : "bad");
+        } else {
+          s.textContent = t[k];
+          s.classList.add("extra");
+        }
+        el.appendChild(s);
+      }
+      el.classList.toggle("err", i < wi && t !== w);
+    }
+
+    function placeCaret(){
+      var wEl = inner.children[wi];
+      if (!wEl) return;
+      var line = parseFloat(getComputedStyle(wordsBox).lineHeight);
+      var row = Math.round(wEl.offsetTop / line);
+      var want = Math.max(0, row - 1) * line;
+      if (want !== shift){ shift = want; inner.style.transform = "translateY(" + (-shift) + "px)"; }
+      var letters = wEl.children, n = (typed[wi] || "").length, x, y;
+      if (n < letters.length){ x = letters[n].offsetLeft; y = letters[n].offsetTop; }
+      else { var last = letters[letters.length - 1]; x = last.offsetLeft + last.offsetWidth; y = last.offsetTop; }
+      var ch = caret.offsetHeight;
+      caret.style.transform = "translate(" + (x - 1) + "px," + (y - shift + (line - ch) / 2) + "px)";
+    }
+
+    function reset(sameText){
+      clearInterval(timer);
+      started = false; done = false; wi = 0; shift = 0; typed = [""];
+      keys = 0; wrongKeys = 0; samples = []; errBySec = [];
+      var keep = sameText ? words.slice() : null;
+      words = []; inner.textContent = ""; inner.style.transform = "";
+      if (keep){
+        words = keep;
+        words.forEach(function(w, i){ inner.appendChild(wordEl(i)); });
+      } else {
+        addWords(90);
+      }
+      input.value = "";
+      timeEl.textContent = duration;
+      liveEl.textContent = "0";
+      stage.classList.remove("running");
+      stage.hidden = false;
+      result.hidden = true;
+      requestAnimationFrame(placeCaret);
+    }
+
+    function correctChars(){
+      var c = 0;
+      for (var i = 0; i < wi; i++) if (typed[i] === words[i]) c += words[i].length + 1;
+      var cur = typed[wi] || "";
+      if (words[wi].indexOf(cur) === 0) c += cur.length;
+      return c;
+    }
+    function elapsed(){ return Math.min(duration, (performance.now() - t0) / 1000); }
+
+    function start(){
+      started = true;
+      t0 = performance.now();
+      stage.classList.add("running");
+      timer = setInterval(tick, 100);
+    }
+    function tick(){
+      var el = elapsed();
+      timeEl.textContent = Math.max(0, Math.ceil(duration - el));
+      if (el >= 1) liveEl.textContent = Math.round(correctChars() / 5 / (el / 60));
+      while (samples.length < Math.floor(el)){
+        var s = samples.length + 1;
+        samples.push(Math.round(correctChars() / 5 / (s / 60)));
+      }
+      if (el >= duration) finish();
+    }
+
+    function setTyped(v){
+      var old = typed[wi] || "", w = words[wi];
+      v = v.slice(0, w.length + 8);
+      if (v.length > old.length && v.indexOf(old) === 0){
+        for (var k = old.length; k < v.length; k++){
+          keys++;
+          if (v[k] !== w[k]){ wrongKeys++; mark(); }
+        }
+      }
+      typed[wi] = v;
+      paint(inner.children[wi], wi);
+    }
+    function mark(){ var s = Math.floor(elapsed()); errBySec[s] = (errBySec[s] || 0) + 1; }
+    function nextWord(){
+      keys++;
+      if (typed[wi] !== words[wi]){ wrongKeys++; mark(); }
+      wi++;
+      typed[wi] = "";
+      paint(inner.children[wi - 1], wi - 1);
+      if (words.length - wi < 40) addWords(40);
+    }
+
+    input.addEventListener("input", function(){
+      if (done){ input.value = ""; return; }
+      var v = input.value;
+      if (!started){
+        v = v.replace(/^ +/, "");
+        if (!v){ input.value = ""; return; }
+        start();
+      }
+      var parts = v.split(" ");
+      for (var p = 0; p < parts.length - 1; p++){
+        if (parts[p] === "" && !(typed[wi] || "")) continue;
+        setTyped(parts[p]);
+        nextWord();
+      }
+      setTyped(parts[parts.length - 1]);
+      input.value = typed[wi];
+      placeCaret();
+    });
+
+    input.addEventListener("keydown", function(e){
+      if (e.key === "Escape"){ e.preventDefault(); reset(false); return; }
+      if (e.key === "Enter"){ e.preventDefault(); return; }
+      if (e.key === "Backspace" && !done && input.value === "" && wi > 0 && typed[wi - 1] !== words[wi - 1]){
+        e.preventDefault();
+        typed.length = wi;
+        wi--;
+        input.value = typed[wi];
+        paint(inner.children[wi], wi);
+        placeCaret();
+      }
+    });
+
+    function setFocused(on){ panel.classList.toggle("focused", on); }
+    input.addEventListener("focus", function(){ setFocused(true); });
+    input.addEventListener("blur", function(){ setFocused(false); });
+    stage.addEventListener("click", function(){ if (!done) input.focus(); });
+    window.addEventListener("resize", function(){ if (!stage.hidden) placeCaret(); });
+
+    function finish(){
+      done = true;
+      clearInterval(timer);
+      var mins = duration / 60;
+      var net = Math.round(correctChars() / 5 / mins);
+      var raw = Math.round(keys / 5 / mins);
+      var acc = keys ? Math.round((keys - wrongKeys) / keys * 100) : 0;
+
+      var ok = 0, bad = 0, extra = 0, missed = 0;
+      for (var i = 0; i <= wi; i++){
+        var w = words[i], t = typed[i] || "";
+        for (var k = 0; k < Math.max(w.length, t.length); k++){
+          if (k >= w.length) extra++;
+          else if (k >= t.length){ if (i < wi) missed++; }
+          else if (t[k] === w[k]) ok++;
+          else bad++;
+        }
+      }
+
+      document.getElementById("ttResWpm").textContent = net;
+      document.getElementById("ttAcc").textContent = acc + "%";
+      document.getElementById("ttRaw").textContent = raw;
+      document.getElementById("ttChars").textContent = ok + " / " + bad + " / " + extra + " / " + missed;
+      document.getElementById("ttLen").textContent = duration + "s";
+      drawChart();
+
+      var bestEl = document.getElementById("ttBest"), key = "tt-best:" + mode + ":" + duration, best = 0;
+      try { best = parseInt(localStorage.getItem(key), 10) || 0; } catch (e) {}
+      bestEl.classList.remove("new");
+      if (net > best && net > 0){
+        try { localStorage.setItem(key, net); } catch (e) {}
+        bestEl.textContent = best ? "New personal best on this device (previous: " + best + " wpm)." : "First result saved as your best on this device.";
+        bestEl.classList.add("new");
+      } else {
+        bestEl.textContent = "Your best on this device for this setting: " + best + " wpm.";
+      }
+
+      input.blur();
+      stage.hidden = true;
+      result.hidden = false;
+      document.getElementById("ttNext").focus({preventScroll:true});
+    }
+
+    function drawChart(){
+      var svg = document.getElementById("ttChart"), W = 600, H = 170, L = 34, R = 10, T = 12, B = 26;
+      var data = samples.length ? samples : [0];
+      var max = Math.max(10, Math.ceil(Math.max.apply(null, data) / 10) * 10);
+      function x(i){ return L + (data.length === 1 ? 0 : i / (data.length - 1)) * (W - L - R); }
+      function y(v){ return T + (1 - v / max) * (H - T - B); }
+      var pts = data.map(function(v, i){ return x(i).toFixed(1) + "," + y(v).toFixed(1); });
+      var ns = "http://www.w3.org/2000/svg";
+      svg.textContent = "";
+      function add(tag, attrs, text){
+        var n = document.createElementNS(ns, tag);
+        for (var a in attrs) n.setAttribute(a, attrs[a]);
+        if (text !== undefined) n.textContent = text;
+        svg.appendChild(n);
+        return n;
+      }
+      add("line", {x1:L, x2:W - R, y1:y(0), y2:y(0), stroke:"#2a2a2a"});
+      add("line", {x1:L, x2:W - R, y1:y(max), y2:y(max), stroke:"#1c1c1c"});
+      add("text", {x:L - 8, y:y(max) + 4, "text-anchor":"end"}, max);
+      add("text", {x:L - 8, y:y(0) + 4, "text-anchor":"end"}, 0);
+      add("text", {x:L, y:H - 6}, "1s");
+      add("text", {x:W - R, y:H - 6, "text-anchor":"end"}, duration + "s");
+      add("path", {d:"M" + x(0) + "," + y(0) + " L" + pts.join(" L") + " L" + x(data.length - 1) + "," + y(0) + " Z", fill:"rgba(95,212,208,.10)"});
+      add("polyline", {points:pts.join(" "), fill:"none", stroke:"#5fd4d0", "stroke-width":2.5, "stroke-linejoin":"round", "stroke-linecap":"round"});
+      for (var s = 0; s < data.length; s++){
+        if (errBySec[s]) add("circle", {cx:x(s), cy:y(data[s]), r:3.5, fill:"#ff6b6b"}, undefined);
+      }
+    }
+
+    document.querySelectorAll("[data-ttmode]").forEach(function(b){
+      b.addEventListener("click", function(){
+        mode = b.getAttribute("data-ttmode");
+        document.querySelectorAll("[data-ttmode]").forEach(function(o){ o.setAttribute("aria-pressed", o === b ? "true" : "false"); });
+        reset(false); input.focus();
+      });
+    });
+    document.querySelectorAll("[data-tttime]").forEach(function(b){
+      b.addEventListener("click", function(){
+        duration = parseInt(b.getAttribute("data-tttime"), 10);
+        document.querySelectorAll("[data-tttime]").forEach(function(o){ o.setAttribute("aria-pressed", o === b ? "true" : "false"); });
+        reset(false); input.focus();
+      });
+    });
+    document.getElementById("ttNext").addEventListener("click", function(){ reset(false); input.focus(); });
+    document.getElementById("ttRetry").addEventListener("click", function(){ reset(true); input.focus(); });
+
+    reset(false);
+
+    return {
+      repos: function(list){
+        repoWords = list.map(function(r){ return r.name; });
+        if (repoWords.length < 3){ repoNote.textContent = "Not enough public repos yet for the repo names mode."; return; }
+        repoBtn.disabled = false;
+        repoNote.hidden = true;
+      },
+      reposFailed: function(){ repoNote.textContent = "Repo names could not be loaded right now, so that mode is off."; }
+    };
+  })();
+
   /* profil */
   fetch("https://api.github.com/users/" + USER)
     .then(function(r){ if (!r.ok) throw 0; return r.json(); })
@@ -589,8 +1003,10 @@
       allRepos = list.filter(function(r){ return !r.fork && !r.archived && r.name.toLowerCase() !== USER.toLowerCase(); });
       render();
       renderStack();
+      typing.repos(allRepos);
     })
     .catch(function(){
+      typing.reposFailed();
       showMessage("Projects could not be loaded at the moment. Please visit GitHub to view them.");
     });
 })();
