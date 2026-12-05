@@ -228,6 +228,14 @@
   .tt-seg button[aria-pressed="false"]:hover:not(:disabled){color:#fff}
   .tt-seg button[aria-pressed="true"]{background:#fff;color:#000}
   .tt-seg button:disabled{cursor:not-allowed;color:#6b6b6b}
+  /* kapsul putih yang meluncur ke pilihan aktif */
+  .tt-seg[data-slide]{position:relative}
+  .tt-seg[data-slide] button{position:relative;z-index:1;transition:color .25s,transform .12s}
+  .tt-seg[data-slide] button[aria-pressed="true"]{background:transparent}
+  .tt-pill{position:absolute;top:4px;bottom:4px;left:0;width:0;border-radius:999px;background:#fff;pointer-events:none}
+  .tt-seg.ready .tt-pill{transition:transform .38s cubic-bezier(.3,1.25,.5,1),width .38s cubic-bezier(.3,1.25,.5,1)}
+  .tt-seg button{transition:color .2s,background .25s,transform .12s}
+  .tt-seg button:active:not(:disabled){transform:scale(.94)}
   .tt-note{text-align:center;margin:-10px 0 18px;font-size:.8rem;color:#8a8a8a}
   .tt-g{font-family:var(--mono);margin-right:6px;opacity:.75}
   .tt-quote-by{margin-top:18px;font-size:.86rem;color:#a3a3a3}
@@ -348,7 +356,7 @@
     .repo,.btn,.float,.nav{transition:none}
     .js .repo.reveal{opacity:1;translate:none;transition:none}
     .marquee{overflow-x:auto}
-    .tt-inner,.tt-caret{transition:none}
+    .tt-inner,.tt-caret,.tt-seg.ready .tt-pill{transition:none}
     .tt-stage:not(.running) .tt-caret{animation:none}
   }
 </style>
@@ -430,12 +438,13 @@
           <button type="button" data-ttflag="nums" aria-pressed="false"><span class="tt-g" aria-hidden="true">#</span>numbers</button>
           <button type="button" data-ttflag="repos" aria-pressed="false" disabled>repo names</button>
         </div>
-        <div class="tt-seg" role="group" aria-label="Test mode">
+        <div class="tt-seg" role="group" aria-label="Test mode" data-slide>
+          <span class="tt-pill" aria-hidden="true"></span>
           <button type="button" data-ttmode="time" aria-pressed="true">time</button>
           <button type="button" data-ttmode="words" aria-pressed="false">words</button>
           <button type="button" data-ttmode="quote" aria-pressed="false">quote</button>
         </div>
-        <div class="tt-seg" role="group" aria-label="Test length" id="ttOpts"></div>
+        <div class="tt-seg" role="group" aria-label="Test length" id="ttOpts" data-slide><span class="tt-pill" aria-hidden="true"></span></div>
       </div>
       <p class="tt-note" id="ttRepoNote">Loading repo names from GitHub.</p>
 
@@ -1057,8 +1066,15 @@
         b.disabled = mode === "quote" || (f === "repos" && repoWords.length < 3);
       });
     }
+    function slide(seg){
+      var pill = seg.querySelector(".tt-pill"), b = seg.querySelector('button[aria-pressed="true"]');
+      if (!pill || !b) return;
+      pill.style.width = b.offsetWidth + "px";
+      pill.style.transform = "translateX(" + b.offsetLeft + "px)";
+    }
+    function slideAll(){ document.querySelectorAll(".tt-seg[data-slide]").forEach(slide); }
     function renderOpts(){
-      optsEl.textContent = "";
+      optsEl.querySelectorAll("button").forEach(function(b){ b.remove(); });
       OPTS[mode].forEach(function(o){
         var b = document.createElement("button");
         b.type = "button";
@@ -1071,6 +1087,7 @@
         });
         optsEl.appendChild(b);
       });
+      slideAll();
       optsEl.setAttribute("aria-label", mode === "time" ? "Test length in seconds" : mode === "words" ? "Number of words" : "Quote length");
     }
     flagBtns.forEach(function(b){
@@ -1090,6 +1107,13 @@
       });
     });
     renderOpts(); syncFlags();
+    /* posisi awal tanpa animasi, lalu aktifkan luncuran; ukur ulang setelah font selesai dimuat */
+    requestAnimationFrame(function(){
+      slideAll();
+      requestAnimationFrame(function(){ document.querySelectorAll(".tt-seg[data-slide]").forEach(function(s){ s.classList.add("ready"); }); });
+    });
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(slideAll);
+    window.addEventListener("resize", slideAll);
     document.getElementById("ttNext").addEventListener("click", function(){ reset(false); input.focus(); });
     document.getElementById("ttRetry").addEventListener("click", function(){ reset(true); input.focus(); });
 
