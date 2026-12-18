@@ -1,0 +1,4 @@
+Contact: https://github.com/ZuanCrisp
+Expires: 2027-12-01T00:00:00.000Z
+Preferred-Languages: en, id
+Canonical: https://zuancrisp.web.id/.well-known/security.txt
