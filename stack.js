@@ -9,7 +9,7 @@
   document.getElementById("year").textContent = new Date().getFullYear();
   var pathEl = document.getElementById("path");
   var p = window.location.pathname;
-  if (p && p !== "/") pathEl.textContent = p.length > 80 ? p.slice(0, 77) + "..." : p;
+  if (pathEl && p && p !== "/") pathEl.textContent = p.length > 80 ? p.slice(0, 77) + "..." : p;
 
   var COLS = 10, ROWS = 20;
   /* bentuk balok (4 sel); warna: abu-abu bertingkat, satu bentuk pakai teal situs */
