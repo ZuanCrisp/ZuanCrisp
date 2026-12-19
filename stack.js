@@ -25,22 +25,32 @@
   var KICKS = [[0,0],[-1,0],[1,0],[0,-1],[-2,0],[2,0]];
 
   /* efek suara: dibuat langsung oleh Web Audio, tanpa file audio */
-  var audio = null, soundOn = true;
+  var audio = null, master = null, soundOn = true;
   try { soundOn = localStorage.getItem("stack-sound") !== "off"; } catch (e) {}
   function ac(){
     if (!audio){
       var C = window.AudioContext || window.webkitAudioContext;
       if (!C) return null;
       audio = new C();
+      /* penguat + kompresor: cukup keras tanpa pecah */
+      var comp = audio.createDynamicsCompressor();
+      master = audio.createGain();
+      master.gain.value = 2.6;
+      master.connect(comp);
+      comp.connect(audio.destination);
     }
     if (audio.state === "suspended") audio.resume();
     return audio;
   }
+  /* browser baru mengizinkan suara setelah interaksi pertama: siapkan audio saat itu */
+  function unlock(){ if (soundOn) ac(); }
+  document.addEventListener("pointerdown", unlock, {once:true});
+  document.addEventListener("keydown", unlock, {once:true});
   function tone(freq, dur, type, vol, slideTo, delay){
     if (!soundOn) return;
     var a = ac();
     if (!a) return;
-    var t = a.currentTime + (delay || 0), o = a.createOscillator(), g = a.createGain();
+    var t = a.currentTime + 0.01 + (delay || 0), o = a.createOscillator(), g = a.createGain();
     o.type = type;
     o.frequency.setValueAtTime(freq, t);
     if (slideTo) o.frequency.exponentialRampToValueAtTime(slideTo, t + dur);
@@ -48,7 +58,7 @@
     g.gain.exponentialRampToValueAtTime(vol, t + 0.006);
     g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
     o.connect(g);
-    g.connect(a.destination);
+    g.connect(master);
     o.start(t);
     o.stop(t + dur + 0.03);
   }
@@ -72,7 +82,8 @@
   var resetsEl = document.getElementById("resets"), bestEl = document.getElementById("best"), statusEl = document.getElementById("status");
 
   var grid, piece, nextType, bag = [], score = 0, lines = 0, level = 1, resets = 0, best = 0;
-  var running = false, paused = false, dropAcc = 0, last = 0, cell = 20, flash = 0;
+  var running = false, paused = false, dropAcc = 0, last = 0, cell = 20, flash = 0, clearing = null;
+  var CLEAR_MS = 380;
 
   try { best = parseInt(localStorage.getItem("stack-best"), 10) || 0; } catch (e) {}
   bestEl.textContent = best;
@@ -124,6 +135,7 @@
       if (!collides(m, nx, ny)){ piece.m = m; piece.x = nx; piece.y = ny; SFX.rotate(); return; }
     }
   }
+  function canAct(){ return running && !paused && !clearing && piece; }
   function move(dx){ if (!collides(piece.m, piece.x + dx, piece.y)){ piece.x += dx; SFX.move(); } }
   function softDrop(){
     if (!collides(piece.m, piece.x, piece.y + 1)){ piece.y++; addScore(1); SFX.soft(); }
@@ -147,28 +159,33 @@
         grid[gy][piece.x + c] = SHAPES[piece.type].c;
       }
     }
-    clearLines();
+    piece = null;
+    /* baris penuh: berkedip dulu, baru dihapus dan balok di atasnya turun */
+    var full = [];
+    for (var fr = 0; fr < ROWS; fr++){ if (grid[fr].every(function(v){ return v; })) full.push(fr); }
+    if (full.length){
+      clearing = {rows:full, t:0};
+      SFX.clear(full.length);
+      return;
+    }
     spawn();
   }
-  function clearLines(){
-    var cleared = 0;
-    for (var r = ROWS - 1; r >= 0; r--){
-      if (grid[r].every(function(v){ return v; })){
-        grid.splice(r, 1);
-        grid.unshift(new Array(COLS).fill(null));
-        cleared++; r++;
-      }
-    }
-    if (!cleared) return;
+  function finishClear(){
+    var rows = clearing.rows, cleared = rows.length;
+    clearing = null;
+    rows.sort(function(a, b){ return a - b; }).forEach(function(r){
+      grid.splice(r, 1);
+      grid.unshift(new Array(COLS).fill(null));
+    });
     addScore([0, 100, 300, 500, 800][cleared] * level);
     lines += cleared;
     var prevLevel = level;
     level = 1 + Math.floor(lines / 10);
-    SFX.clear(cleared);
     if (level > prevLevel) SFX.level();
     linesEl.textContent = lines;
     levelEl.textContent = level;
     statusEl.textContent = cleared + (cleared === 1 ? " line" : " lines") + " cleared. Score " + score + ".";
+    spawn();
   }
   function addScore(n){
     score += n;
@@ -196,8 +213,8 @@
     var avail = Math.min(window.innerWidth - 40, 560);
     var sideW = window.innerWidth <= 420 ? 106 : 144;
     var byW = Math.floor((Math.min(avail, wrap.parentNode.clientWidth || avail) - sideW - 14) / COLS);
-    var byH = Math.floor((window.innerHeight - 190) / ROWS);
-    cell = Math.max(14, Math.min(30, byW, Math.max(byH, 16)));
+    var byH = Math.floor((window.innerHeight - 130) / ROWS);
+    cell = Math.max(16, Math.min(38, byW, Math.max(byH, 18)));
     var dpr = window.devicePixelRatio || 1;
     board.style.width = cell * COLS + "px";
     board.style.height = cell * ROWS + "px";
@@ -213,11 +230,17 @@
     draw();
     drawNext();
   }
+  /* balok bergaya bata: sisi atas-kiri terang, bawah-kanan gelap */
   function block(c2, x, y, s, color){
+    var b = Math.max(2, Math.round(s * 0.14));
     c2.fillStyle = color;
     c2.fillRect(x + 1, y + 1, s - 2, s - 2);
-    c2.fillStyle = "rgba(0,0,0,.18)";
-    c2.fillRect(x + 1, y + s - 4, s - 2, 3);
+    c2.fillStyle = "rgba(255,255,255,.38)";
+    c2.fillRect(x + 1, y + 1, s - 2, b);
+    c2.fillRect(x + 1, y + 1, b, s - 2);
+    c2.fillStyle = "rgba(0,0,0,.30)";
+    c2.fillRect(x + 1, y + s - 1 - b, s - 2, b);
+    c2.fillRect(x + s - 1 - b, y + 1, b, s - 2);
   }
   function draw(){
     if (!grid) return;
@@ -229,6 +252,14 @@
     for (var x = 1; x < COLS; x++){ ctx.beginPath(); ctx.moveTo(x * cell + .5, 0); ctx.lineTo(x * cell + .5, H); ctx.stroke(); }
     for (var r = 0; r < ROWS; r++){
       for (var c = 0; c < COLS; c++){ if (grid[r][c]) block(ctx, c * cell, r * cell, cell, grid[r][c]); }
+    }
+    if (clearing){
+      var p = clearing.t / CLEAR_MS, on = Math.floor(clearing.t / 70) % 2 === 0;
+      clearing.rows.forEach(function(row){
+        ctx.fillStyle = on ? "rgba(255,255,255,.95)" : "rgba(95,212,208,.85)";
+        var shrink = Math.max(0, p - 0.45) / 0.55 * (W / 2);
+        ctx.fillRect(shrink, row * cell, W - shrink * 2, cell);
+      });
     }
     if (piece){
       var gy = piece.y;
@@ -265,11 +296,16 @@
     var dt = Math.min(100, t - (last || t));
     last = t;
     if (!paused){
-      dropAcc += dt;
-      if (dropAcc >= speed()){
-        dropAcc = 0;
-        if (!collides(piece.m, piece.x, piece.y + 1)) piece.y++;
-        else lock();
+      if (clearing){
+        clearing.t += dt;
+        if (clearing.t >= CLEAR_MS){ finishClear(); dropAcc = 0; }
+      } else if (piece){
+        dropAcc += dt;
+        if (dropAcc >= speed()){
+          dropAcc = 0;
+          if (!collides(piece.m, piece.x, piece.y + 1)) piece.y++;
+          else lock();
+        }
       }
       if (flash > 0) flash = Math.max(0, flash - dt / 600);
       draw();
@@ -278,7 +314,7 @@
   }
 
   function start(){
-    grid = emptyGrid();
+    grid = emptyGrid(); clearing = null;
     score = 0; lines = 0; level = 1; resets = 0; bag = []; nextType = null;
     scoreEl.textContent = 0; linesEl.textContent = 0; levelEl.textContent = 1; resetsEl.textContent = 0;
     spawn();
@@ -329,7 +365,7 @@
     if (k === "m" || k === "M"){ toggleSound(); return; }
     if (!running) return;
     if (k === "p" || k === "P"){ setPaused(!paused); e.preventDefault(); return; }
-    if (paused) return;
+    if (!canAct()) return;
     var handled = true;
     if (k === "ArrowLeft") move(-1);
     else if (k === "ArrowRight") move(1);
@@ -345,7 +381,7 @@
   var ACTS = {left:function(){ move(-1); }, right:function(){ move(1); }, rotate:function(){ tryRotate(1); }, soft:softDrop, hard:hardDrop};
   document.querySelectorAll(".pad button").forEach(function(b){
     var act = b.getAttribute("data-act"), repeatT = 0, delayT = 0;
-    function fire(){ if (running && !paused){ ACTS[act](); draw(); } }
+    function fire(){ if (canAct()){ ACTS[act](); draw(); } }
     function stop(){ clearTimeout(delayT); clearInterval(repeatT); }
     b.addEventListener("pointerdown", function(e){
       e.preventDefault();

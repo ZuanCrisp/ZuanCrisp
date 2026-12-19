@@ -647,16 +647,145 @@
     })
     .catch(function(){});
 
-  /* repo */
-  fetch("https://api.github.com/users/" + USER + "/repos?per_page=100&sort=pushed")
-    .then(function(r){ if (!r.ok) throw 0; return r.json(); })
+  /* ---------- semua repo: jendela pencarian ---------- */
+  var rawRepos = [], reposState = "loading", dlgFilter = "all";
+  var dlg = document.getElementById("repoDlg"), dlgQ = document.getElementById("dlgQ");
+  var dlgList = document.getElementById("dlgList"), dlgMeta = document.getElementById("dlgMeta");
+
+  function highlight(el, text, q){
+    var i = q ? text.toLowerCase().indexOf(q) : -1;
+    if (i < 0){ el.appendChild(document.createTextNode(text)); return; }
+    el.appendChild(document.createTextNode(text.slice(0, i)));
+    var m = document.createElement("mark");
+    m.textContent = text.slice(i, i + q.length);
+    el.appendChild(m);
+    el.appendChild(document.createTextNode(text.slice(i + q.length)));
+  }
+  function dlgRow(r, q){
+    var li = document.createElement("li"), a = document.createElement("a");
+    a.className = "dlg-row";
+    a.href = r.html_url;
+    a.target = "_blank";
+    a.rel = "noopener";
+    var name = document.createElement("div");
+    name.className = "dlg-name";
+    var nm = document.createElement("span");
+    highlight(nm, r.name, q);
+    name.appendChild(nm);
+    if (r.fork){ var bf = document.createElement("span"); bf.className = "dlg-badge"; bf.textContent = "fork"; name.appendChild(bf); }
+    if (r.archived){ var ba = document.createElement("span"); ba.className = "dlg-badge"; ba.textContent = "archived"; name.appendChild(ba); }
+    a.appendChild(name);
+    if (r.description){
+      var d = document.createElement("p");
+      d.className = "dlg-desc";
+      d.textContent = r.description;
+      a.appendChild(d);
+    }
+    var m = document.createElement("div");
+    m.className = "meta";
+    if (r.language){
+      var l = document.createElement("span"), dot = document.createElement("i");
+      dot.className = "dot";
+      dot.style.background = langColor(r.language);
+      l.appendChild(dot);
+      l.appendChild(document.createTextNode(r.language));
+      m.appendChild(l);
+    }
+    var s = document.createElement("span");
+    s.textContent = "★ " + r.stargazers_count;
+    m.appendChild(s);
+    if (r.pushed_at){ var u = document.createElement("span"); u.textContent = "Updated " + fmtDate(r.pushed_at); m.appendChild(u); }
+    a.appendChild(m);
+    li.appendChild(a);
+    return li;
+  }
+  function emptyRow(text, withLink){
+    var li = document.createElement("li");
+    li.className = "dlg-empty";
+    li.textContent = text + " ";
+    if (withLink){
+      var a = document.createElement("a");
+      a.href = "https://github.com/" + USER + "?tab=repositories";
+      a.target = "_blank";
+      a.rel = "noopener";
+      a.textContent = "Open the list on GitHub";
+      li.appendChild(a);
+    }
+    return li;
+  }
+  function renderDlg(){
+    dlgList.textContent = "";
+    if (reposState === "loading"){ dlgMeta.textContent = "Loading repositories from GitHub."; return; }
+    if (reposState === "error"){
+      dlgMeta.textContent = "";
+      dlgList.appendChild(emptyRow("Repositories could not be loaded right now.", true));
+      return;
+    }
+    var q = dlgQ.value.trim().toLowerCase();
+    var list = rawRepos.filter(function(r){
+      if (dlgFilter === "own" && r.fork) return false;
+      if (dlgFilter === "fork" && !r.fork) return false;
+      if (!q) return true;
+      return (r.name + " " + (r.description || "") + " " + (r.language || "") + " " + (r.topics || []).join(" ")).toLowerCase().indexOf(q) >= 0;
+    }).sort(function(a, b){ return new Date(b.pushed_at) - new Date(a.pushed_at); });
+    var scope = dlgFilter === "own" ? "own" : dlgFilter === "fork" ? "forked" : "";
+    dlgMeta.textContent = list.length + " of " + rawRepos.length + " repositories" + (scope ? " (" + scope + " only)" : "") + (q ? " matching \"" + dlgQ.value.trim() + "\"" : "");
+    if (!list.length){ dlgList.appendChild(emptyRow(q ? "No repositories match \"" + dlgQ.value.trim() + "\"." : "No repositories in this filter.", false)); return; }
+    list.forEach(function(r){ dlgList.appendChild(dlgRow(r, q)); });
+  }
+  function openDlg(){
+    renderDlg();
+    if (typeof dlg.showModal === "function"){ if (!dlg.open) dlg.showModal(); }
+    else dlg.setAttribute("open", "");
+    document.documentElement.style.overflow = "hidden";
+    dlgQ.focus();
+  }
+  function closeDlg(){ if (typeof dlg.close === "function") dlg.close(); else { dlg.removeAttribute("open"); document.documentElement.style.overflow = ""; } }
+  dlg.addEventListener("close", function(){ document.documentElement.style.overflow = ""; });
+  dlg.addEventListener("click", function(e){ if (e.target === dlg) closeDlg(); });
+  document.getElementById("dlgClose").addEventListener("click", closeDlg);
+  document.getElementById("openSearch").addEventListener("click", openDlg);
+  document.getElementById("openAll").addEventListener("click", openDlg);
+  dlgQ.addEventListener("input", renderDlg);
+  document.querySelectorAll(".dlg-filter button").forEach(function(b){
+    b.addEventListener("click", function(){
+      dlgFilter = b.getAttribute("data-f");
+      document.querySelectorAll(".dlg-filter button").forEach(function(o){ o.setAttribute("aria-pressed", o === b ? "true" : "false"); });
+      renderDlg();
+    });
+  });
+  /* tekan "/" di mana saja (kecuali saat mengetik) untuk membuka pencarian */
+  document.addEventListener("keydown", function(e){
+    var t = e.target.tagName;
+    if (e.key === "/" && t !== "INPUT" && t !== "TEXTAREA" && !e.target.isContentEditable && !dlg.open){
+      e.preventDefault();
+      openDlg();
+    }
+  });
+
+  /* repo: ambil semua halaman (100 per halaman, maks. 5 halaman) */
+  function fetchRepos(page, acc){
+    return fetch("https://api.github.com/users/" + USER + "/repos?per_page=100&sort=pushed&page=" + page)
+      .then(function(r){ if (!r.ok) throw 0; return r.json(); })
+      .then(function(list){
+        acc = acc.concat(list);
+        return list.length === 100 && page < 5 ? fetchRepos(page + 1, acc) : acc;
+      });
+  }
+  fetchRepos(1, [])
     .then(function(list){
-      allRepos = list.filter(function(r){ return !r.fork && !r.archived && r.name.toLowerCase() !== USER.toLowerCase(); });
+      rawRepos = list.filter(function(r){ return r.name.toLowerCase() !== USER.toLowerCase(); });
+      allRepos = rawRepos.filter(function(r){ return !r.fork && !r.archived; });
+      reposState = "ok";
+      document.getElementById("allCount").textContent = "(" + rawRepos.length + ")";
       render();
       renderStack();
       typing.repos(allRepos);
+      if (dlg.open) renderDlg();
     })
     .catch(function(){
+      reposState = "error";
+      if (dlg.open) renderDlg();
       typing.reposFailed();
       showMessage("Projects could not be loaded at the moment. Please visit GitHub to view them.");
     });

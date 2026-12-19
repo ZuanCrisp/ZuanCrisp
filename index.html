@@ -218,6 +218,65 @@
   .skeleton{min-height:190px;border-radius:24px;background:linear-gradient(90deg,#f0f0f0,#fafafa,#f0f0f0);background-size:200% 100%;animation:shimmer 1.6s linear infinite}
   @keyframes shimmer{to{background-position:-200% 0}}
 
+  /* ---------- semua repo: tombol + jendela pencarian ---------- */
+  .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+  .proj-bar{display:flex;justify-content:center;align-items:center;gap:10px;margin:38px 0 40px;flex-wrap:wrap}
+  .proj-bar .seg{margin:0}
+  .search-btn{
+    width:48px;height:48px;border-radius:50%;display:grid;place-items:center;flex:none;
+    background:#0b0b0b;color:#fff;box-shadow:0 18px 40px -12px rgba(0,0,0,.45);transition:background .2s,transform .12s;
+  }
+  .search-btn:hover{background:#262626}
+  .search-btn:active{transform:scale(.94)}
+  .search-btn svg,.dlg-search svg,.dlg-close svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round}
+  .all-wrap{margin-top:28px;text-align:center}
+  .all-btn{
+    min-height:46px;padding:0 22px;border-radius:14px;border:1px solid #d4d4d4;background:#fff;color:#0a0a0a;
+    font-weight:700;font-size:.9rem;transition:border-color .2s,background .2s,transform .12s;
+  }
+  .all-btn:hover{border-color:#0a0a0a}
+  .all-btn:active{transform:scale(.97);background:#f0f0f0}
+  .all-btn span{color:#5f5f5f;font-weight:600}
+
+  .repo-dlg{
+    width:min(780px,calc(100% - 24px));max-height:min(86vh,860px);margin:auto;padding:0;border:0;
+    border-radius:24px;background:#fafafa;color:#0a0a0a;box-shadow:0 40px 90px -30px rgba(0,0,0,.7);overflow:hidden;
+  }
+  .repo-dlg[open]{display:flex;flex-direction:column;animation:dlgIn .28s cubic-bezier(.2,.7,.2,1)}
+  .repo-dlg::backdrop{background:rgba(0,0,0,.62)}
+  .repo-dlg[open]::backdrop{animation:fadeIn .28s ease}
+  @keyframes dlgIn{from{opacity:0;transform:translateY(16px) scale(.98)}}
+  @keyframes fadeIn{from{opacity:0}}
+  .dlg-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:22px 24px 14px}
+  .repo-dlg h2{margin:0;font-size:1.35rem;letter-spacing:-.03em}
+  .dlg-close{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;color:#0a0a0a;transition:background .2s}
+  .dlg-close:hover{background:#ececec}
+  .dlg-close:active{background:#e0e0e0}
+  .dlg-tools{display:flex;flex-wrap:wrap;gap:10px;padding:0 24px}
+  .dlg-search{
+    flex:1 1 280px;display:flex;align-items:center;gap:10px;min-height:48px;padding:0 14px;
+    border:1.5px solid #d4d4d4;border-radius:14px;background:#fff;color:#6b6b6b;cursor:text;transition:border-color .2s;
+  }
+  .dlg-search:focus-within{border-color:#0a0a0a;color:#0a0a0a}
+  .dlg-search input{flex:1;min-width:0;border:0;outline:0;background:transparent;font:inherit;font-size:16px;color:#0a0a0a}
+  .dlg-search input::placeholder{color:#767676}
+  .dlg-filter{display:flex;gap:4px;padding:4px;border-radius:14px;background:#0b0b0b}
+  .dlg-filter button{min-height:40px;padding:0 14px;border-radius:10px;font-size:.84rem;font-weight:600;color:#a3a3a3;transition:color .2s,background .2s}
+  .dlg-filter button[aria-pressed="false"]:hover{color:#fff}
+  .dlg-filter button:active{transform:scale(.95)}
+  .dlg-filter button[aria-pressed="true"]{background:#fff;color:#000}
+  .dlg-meta{padding:14px 24px 6px;font-size:.84rem;color:#5f5f5f}
+  .dlg-list{list-style:none;overflow-y:auto;overscroll-behavior:contain;padding:4px 12px 18px;flex:1}
+  .dlg-row{display:block;padding:14px 14px;border-radius:14px;border:1px solid transparent;transition:background .15s,border-color .15s}
+  .dlg-row:hover,.dlg-row:focus-visible{background:#fff;border-color:#e2e2e2}
+  .dlg-name{display:flex;flex-wrap:wrap;align-items:center;gap:8px;font-weight:700;letter-spacing:-.01em}
+  .dlg-name mark{background:#5fd4d0;color:#0a0a0a;border-radius:3px;padding:0 1px}
+  .dlg-badge{font-size:.7rem;font-weight:600;color:#5f5f5f;border:1px solid #d4d4d4;border-radius:6px;padding:1px 6px}
+  .dlg-desc{margin-top:4px;color:#5f5f5f;font-size:.9rem}
+  .dlg-row .meta{margin-top:8px}
+  .dlg-empty{padding:30px 14px;text-align:center;color:#5f5f5f}
+  .dlg-empty a{font-weight:700;text-decoration:underline}
+
   /* ---------- tes mengetik ---------- */
   .typing{padding:clamp(80px,11vw,130px) 22px 0;--acc:#5fd4d0}
   .typing .eyebrow{color:#a3a3a3}
@@ -359,6 +418,7 @@
     .js .repo.reveal{opacity:1;translate:none;transition:none}
     .marquee{overflow-x:auto}
     .tt-inner,.tt-caret,.tt-seg.ready .tt-pill{transition:none}
+    .repo-dlg[open],.repo-dlg[open]::backdrop{animation:none}
     .tt-stage:not(.running) .tt-caret{animation:none}
   }
 </style>
@@ -414,17 +474,49 @@
         <p class="stats" id="stats" hidden></p>
       </div>
 
-      <div class="seg" role="group" aria-label="Sort projects">
-        <button type="button" data-sort="recent" aria-pressed="true">Recent</button>
-        <button type="button" data-sort="stars" aria-pressed="false">Most popular</button>
-        <button type="button" data-sort="az" aria-pressed="false">A–Z</button>
+      <div class="proj-bar">
+        <div class="seg" role="group" aria-label="Sort projects">
+          <button type="button" data-sort="recent" aria-pressed="true">Recent</button>
+          <button type="button" data-sort="stars" aria-pressed="false">Most popular</button>
+          <button type="button" data-sort="az" aria-pressed="false">A–Z</button>
+        </div>
+        <button type="button" class="search-btn" id="openSearch" aria-haspopup="dialog" aria-controls="repoDlg" aria-label="Search all repositories" title="Search all repositories (press /)">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.6-3.6"/></svg>
+        </button>
       </div>
 
       <div class="grid" id="repos" aria-live="polite">
         <div class="skeleton"></div><div class="skeleton"></div><div class="skeleton"></div>
       </div>
+
+      <div class="all-wrap">
+        <button type="button" class="all-btn" id="openAll" aria-haspopup="dialog" aria-controls="repoDlg">Browse all repositories <span id="allCount"></span></button>
+      </div>
     </div>
   </section>
+
+  <dialog class="repo-dlg" id="repoDlg" aria-labelledby="dlgTitle">
+    <div class="dlg-head">
+      <h2 id="dlgTitle">All repositories</h2>
+      <button type="button" class="dlg-close" id="dlgClose" aria-label="Close">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
+      </button>
+    </div>
+    <div class="dlg-tools">
+      <label class="dlg-search">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.6-3.6"/></svg>
+        <span class="sr-only">Search repositories</span>
+        <input id="dlgQ" type="search" placeholder="Search by name, description or language" autocomplete="off" spellcheck="false">
+      </label>
+      <div class="dlg-filter" role="group" aria-label="Filter repositories">
+        <button type="button" data-f="all" aria-pressed="true">All</button>
+        <button type="button" data-f="own" aria-pressed="false">Own</button>
+        <button type="button" data-f="fork" aria-pressed="false">Forks</button>
+      </div>
+    </div>
+    <p class="dlg-meta" id="dlgMeta" aria-live="polite"></p>
+    <ul class="dlg-list" id="dlgList"></ul>
+  </dialog>
 
   <section class="typing" id="typing" aria-labelledby="typeTitle">
     <div class="inner">
@@ -508,6 +600,6 @@
   GitHub
 </a>
 
-<script src="/app.js?v=2" defer></script>
+<script src="/app.js?v=3" defer></script>
 </body>
 </html>
