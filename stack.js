@@ -24,6 +24,46 @@
   };
   var KICKS = [[0,0],[-1,0],[1,0],[0,-1],[-2,0],[2,0]];
 
+  /* efek suara: dibuat langsung oleh Web Audio, tanpa file audio */
+  var audio = null, soundOn = true;
+  try { soundOn = localStorage.getItem("stack-sound") !== "off"; } catch (e) {}
+  function ac(){
+    if (!audio){
+      var C = window.AudioContext || window.webkitAudioContext;
+      if (!C) return null;
+      audio = new C();
+    }
+    if (audio.state === "suspended") audio.resume();
+    return audio;
+  }
+  function tone(freq, dur, type, vol, slideTo, delay){
+    if (!soundOn) return;
+    var a = ac();
+    if (!a) return;
+    var t = a.currentTime + (delay || 0), o = a.createOscillator(), g = a.createGain();
+    o.type = type;
+    o.frequency.setValueAtTime(freq, t);
+    if (slideTo) o.frequency.exponentialRampToValueAtTime(slideTo, t + dur);
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(vol, t + 0.006);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    o.connect(g);
+    g.connect(a.destination);
+    o.start(t);
+    o.stop(t + dur + 0.03);
+  }
+  var SFX = {
+    move:   function(){ tone(240, 0.035, "square", 0.02); },
+    rotate: function(){ tone(420, 0.06, "triangle", 0.05, 640); },
+    soft:   function(){ tone(170, 0.025, "square", 0.012); },
+    drop:   function(){ tone(150, 0.16, "sine", 0.16, 55); tone(90, 0.08, "square", 0.025); },
+    lock:   function(){ tone(120, 0.07, "triangle", 0.06); },
+    clear:  function(n){ [523, 659, 784, 1047].slice(0, n).forEach(function(f, i){ tone(f, 0.14, "triangle", 0.07, null, i * 0.07); }); if (n === 4) tone(1568, 0.3, "triangle", 0.05, null, 0.3); },
+    level:  function(){ [523, 659, 784, 1047, 1319].forEach(function(f, i){ tone(f, 0.1, "square", 0.03, null, 0.35 + i * 0.06); }); },
+    reset:  function(){ tone(880, 0.6, "sawtooth", 0.045, 90); },
+    start:  function(){ tone(392, 0.08, "triangle", 0.05); tone(587, 0.14, "triangle", 0.05, null, 0.09); }
+  };
+
   var board = document.getElementById("board"), ctx = board.getContext("2d");
   var nextCv = document.getElementById("next"), nctx = nextCv.getContext("2d");
   var overlay = document.getElementById("overlay"), ovTitle = document.getElementById("ovTitle"), ovText = document.getElementById("ovText");
@@ -81,12 +121,12 @@
     var m = rotate(piece.m, dir);
     for (var i = 0; i < KICKS.length; i++){
       var nx = piece.x + KICKS[i][0], ny = piece.y + KICKS[i][1];
-      if (!collides(m, nx, ny)){ piece.m = m; piece.x = nx; piece.y = ny; return; }
+      if (!collides(m, nx, ny)){ piece.m = m; piece.x = nx; piece.y = ny; SFX.rotate(); return; }
     }
   }
-  function move(dx){ if (!collides(piece.m, piece.x + dx, piece.y)) piece.x += dx; }
+  function move(dx){ if (!collides(piece.m, piece.x + dx, piece.y)){ piece.x += dx; SFX.move(); } }
   function softDrop(){
-    if (!collides(piece.m, piece.x, piece.y + 1)){ piece.y++; addScore(1); }
+    if (!collides(piece.m, piece.x, piece.y + 1)){ piece.y++; addScore(1); SFX.soft(); }
     else lock();
     dropAcc = 0;
   }
@@ -94,9 +134,11 @@
     var d = 0;
     while (!collides(piece.m, piece.x, piece.y + 1)){ piece.y++; d++; }
     addScore(d * 2);
-    lock();
+    SFX.drop();
+    lock(true);
   }
-  function lock(){
+  function lock(quiet){
+    if (!quiet) SFX.lock();
     for (var r = 0; r < piece.m.length; r++){
       for (var c = 0; c < piece.m[r].length; c++){
         if (!piece.m[r][c]) continue;
@@ -120,7 +162,10 @@
     if (!cleared) return;
     addScore([0, 100, 300, 500, 800][cleared] * level);
     lines += cleared;
+    var prevLevel = level;
     level = 1 + Math.floor(lines / 10);
+    SFX.clear(cleared);
+    if (level > prevLevel) SFX.level();
     linesEl.textContent = lines;
     levelEl.textContent = level;
     statusEl.textContent = cleared + (cleared === 1 ? " line" : " lines") + " cleared. Score " + score + ".";
@@ -140,6 +185,7 @@
     resets++;
     resetsEl.textContent = resets;
     flash = 1;
+    SFX.reset();
     statusEl.textContent = "The board filled up and was cleared. Keep going.";
     spawn();
   }
@@ -240,9 +286,24 @@
     overlay.hidden = true;
     pauseBtn.disabled = false;
     pauseBtn.textContent = "Pause";
-    board.focus && board.focus();
+    SFX.start();
     requestAnimationFrame(loop);
   }
+
+  var soundBtn = document.getElementById("soundBtn");
+  function syncSound(){
+    if (!soundBtn) return;
+    soundBtn.textContent = soundOn ? "Sound on" : "Sound off";
+    soundBtn.setAttribute("aria-pressed", soundOn ? "true" : "false");
+  }
+  function toggleSound(){
+    soundOn = !soundOn;
+    try { localStorage.setItem("stack-sound", soundOn ? "on" : "off"); } catch (e) {}
+    syncSound();
+    if (soundOn) SFX.rotate();
+  }
+  if (soundBtn) soundBtn.addEventListener("click", toggleSound);
+  syncSound();
   function setPaused(on){
     if (!running) return;
     paused = on;
@@ -263,8 +324,10 @@
   document.addEventListener("visibilitychange", function(){ if (document.hidden && running && !paused) setPaused(true); });
 
   document.addEventListener("keydown", function(e){
-    if (!running || e.target.tagName === "INPUT") return;
+    if (e.target.tagName === "INPUT") return;
     var k = e.key;
+    if (k === "m" || k === "M"){ toggleSound(); return; }
+    if (!running) return;
     if (k === "p" || k === "P"){ setPaused(!paused); e.preventDefault(); return; }
     if (paused) return;
     var handled = true;
