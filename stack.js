@@ -12,15 +12,15 @@
   if (pathEl && p && p !== "/") pathEl.textContent = p.length > 80 ? p.slice(0, 77) + "..." : p;
 
   var COLS = 10, ROWS = 20;
-  /* bentuk balok (4 sel); warna: abu-abu bertingkat, satu bentuk pakai teal situs */
+  /* bentuk balok (4 sel); palet warna sendiri, sengaja dipasangkan berbeda dari game balok terkenal */
   var SHAPES = {
-    I: {c:"#5fd4d0", m:[[0,0,0,0],[1,1,1,1],[0,0,0,0],[0,0,0,0]]},
-    O: {c:"#f2f2f2", m:[[1,1],[1,1]]},
-    T: {c:"#d4d4d4", m:[[0,1,0],[1,1,1],[0,0,0]]},
-    S: {c:"#b8b8b8", m:[[0,1,1],[1,1,0],[0,0,0]]},
-    Z: {c:"#9e9e9e", m:[[1,1,0],[0,1,1],[0,0,0]]},
-    J: {c:"#e3e3e3", m:[[1,0,0],[1,1,1],[0,0,0]]},
-    L: {c:"#c6c6c6", m:[[0,0,1],[1,1,1],[0,0,0]]}
+    I: {c:"#ff7a6b", m:[[0,0,0,0],[1,1,1,1],[0,0,0,0],[0,0,0,0]]},
+    O: {c:"#6aa9ff", m:[[1,1],[1,1]]},
+    T: {c:"#a7e05a", m:[[0,1,0],[1,1,1],[0,0,0]]},
+    S: {c:"#ff8fc7", m:[[0,1,1],[1,1,0],[0,0,0]]},
+    Z: {c:"#ffc75f", m:[[1,1,0],[0,1,1],[0,0,0]]},
+    J: {c:"#b58cff", m:[[1,0,0],[1,1,1],[0,0,0]]},
+    L: {c:"#5fd4d0", m:[[0,0,1],[1,1,1],[0,0,0]]}
   };
   var KICKS = [[0,0],[-1,0],[1,0],[0,-1],[-2,0],[2,0]];
 
