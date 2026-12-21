@@ -224,43 +224,32 @@
     draw();
     drawNext();
   }
-  function rr(c2, x, y, w, h, r){
-    c2.beginPath();
-    if (c2.roundRect) c2.roundRect(x, y, w, h, r);
-    else c2.rect(x, y, w, h);
-  }
-  /* balok: sudut membulat, gradasi lembut dari atas, kilau tipis di bagian atas */
+
+  /* balok bergaya bata: sisi atas-kiri terang, bawah-kanan gelap */
   function block(c2, x, y, s, color){
-    var pad = Math.max(1, s * 0.06), w = s - pad * 2, r = Math.max(2, s * 0.2);
-    var g = c2.createLinearGradient(0, y, 0, y + s);
-    g.addColorStop(0, color);
-    g.addColorStop(1, shade(color, -0.22));
-    c2.fillStyle = g;
-    rr(c2, x + pad, y + pad, w, w, r);
-    c2.fill();
-    c2.fillStyle = "rgba(255,255,255,.28)";
-    rr(c2, x + pad + w * 0.14, y + pad + w * 0.1, w * 0.72, Math.max(1.5, w * 0.12), w * 0.06);
-    c2.fill();
+    var b = Math.max(2, Math.round(s * 0.14));
+    c2.fillStyle = color;
+    c2.fillRect(x + 1, y + 1, s - 2, s - 2);
+    c2.fillStyle = "rgba(255,255,255,.38)";
+    c2.fillRect(x + 1, y + 1, s - 2, b);
+    c2.fillRect(x + 1, y + 1, b, s - 2);
+    c2.fillStyle = "rgba(0,0,0,.30)";
+    c2.fillRect(x + 1, y + s - 1 - b, s - 2, b);
+    c2.fillRect(x + s - 1 - b, y + 1, b, s - 2);
   }
-  /* bayangan pendaratan: isi transparan + garis tepi warna balok */
+  /* bayangan pendaratan: kotak transparan dengan garis tepi warna balok */
   function ghost(c2, x, y, s, color){
-    var pad = Math.max(1, s * 0.06), w = s - pad * 2, r = Math.max(2, s * 0.2);
-    rr(c2, x + pad + .5, y + pad + .5, w - 1, w - 1, r);
     c2.fillStyle = hexA(color, 0.12);
-    c2.fill();
+    c2.fillRect(x + 1, y + 1, s - 2, s - 2);
     c2.strokeStyle = hexA(color, 0.55);
     c2.lineWidth = 1.2;
-    c2.stroke();
+    c2.strokeRect(x + 1.5, y + 1.5, s - 3, s - 3);
   }
   function hexA(hex, a){
     var n = parseInt(hex.slice(1), 16);
     return "rgba(" + (n >> 16) + "," + ((n >> 8) & 255) + "," + (n & 255) + "," + a + ")";
   }
-  function shade(hex, amt){
-    var n = parseInt(hex.slice(1), 16), f = 1 + amt;
-    var r = Math.round((n >> 16) * f), g = Math.round(((n >> 8) & 255) * f), b = Math.round((n & 255) * f);
-    return "rgb(" + r + "," + g + "," + b + ")";
-  }
+
   function draw(){
     if (!grid) return;
     var W = cell * COLS, H = cell * ROWS;
