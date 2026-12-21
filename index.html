@@ -353,6 +353,62 @@
   .tt-btn.primary{background:#fff;color:#000;border-color:#fff}
   .tt-btn.primary:hover{background:#e6e6e6}
 
+  /* ---------- game balok (Play) ---------- */
+  .play{padding:clamp(80px,11vw,130px) 22px 0;--acc:#5fd4d0}
+  .play .eyebrow{color:#a3a3a3}
+  .play .eyebrow i{background:#fff}
+  .play h2 mark{background:#fff;color:#000}
+  .play .lede{color:#a3a3a3}
+  .play-wrap{margin-top:40px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:clamp(28px,5vw,60px);align-items:start;max-width:900px;margin-left:auto;margin-right:auto}
+  .play .keys{display:grid;grid-template-columns:auto 1fr;gap:10px 14px;font-size:.86rem;color:#a3a3a3;align-content:start;padding-top:8px}
+  .play kbd{font-family:var(--mono);font-size:.76rem;color:#e6e6e6;padding:3px 8px;border:1px solid #333;border-radius:6px;white-space:nowrap}
+  .play .keys-note{grid-column:1/-1;margin-top:8px;font-size:.8rem;color:#8a8a8a}
+  .play .game{display:grid;grid-template-columns:auto 128px;gap:16px;align-items:start}
+  .play .well{position:relative;border:1px solid #262626;border-radius:14px;background:#0a0a0a;padding:6px;line-height:0}
+  .play canvas{display:block;border-radius:8px}
+  .play .overlay{position:absolute;inset:0;display:grid;place-items:center;border-radius:14px;background:rgba(0,0,0,.72);text-align:center;padding:20px;line-height:1.5}
+  .play .overlay[hidden]{display:none}
+  .play .overlay strong{display:block;font-size:1.25rem;letter-spacing:-.02em}
+  .play .overlay span{display:block;margin-top:6px;font-size:.84rem;color:#b5b5b5}
+  .play .start{margin-top:16px;min-height:44px;padding:0 22px;border-radius:12px;background:#fff;color:#000;font-weight:700;font-size:.9rem;transition:background .2s,transform .12s}
+  .play .start:hover{background:#e6e6e6}
+  .play .start:active{transform:scale(.96)}
+  .play .side{display:flex;flex-direction:column;gap:14px}
+  .play .box{border:1px solid #262626;border-radius:14px;padding:12px;background:#0a0a0a}
+  .play .play-stats{display:grid;gap:10px}
+  .play .label{font-size:.72rem;color:#a3a3a3;font-weight:600}
+  .play .val{font-size:1.2rem;font-weight:700;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+  .play .val.acc{color:var(--acc)}
+  .play #next{margin-top:8px}
+  .play .pause{min-height:44px;border:1px solid #333;border-radius:12px;font-size:.84rem;font-weight:600;transition:border-color .2s,background .2s}
+  .play .pause:hover:not(:disabled){border-color:#777}
+  .play .pause:active:not(:disabled){background:#151515}
+  .play .pause:disabled{color:#6b6b6b}
+  .play .pad{display:none;grid-column:1/-1;grid-template-columns:repeat(5,1fr);gap:8px;margin-top:4px}
+  .play .pad button{min-height:52px;border:1px solid #333;border-radius:12px;background:#0d0d0d;font-weight:700;font-size:.8rem;touch-action:manipulation;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;transition:background .1s,transform .1s}
+  .play .pad button:active{background:#1c1c1c;transform:scale(.95)}
+  @media (max-width:860px){
+    .play-wrap{grid-template-columns:1fr}
+    .play .keys{display:none}
+    .play .game{justify-content:center}
+  }
+  @media (hover:none),(pointer:coarse){
+    .play .pad{display:grid}
+    .play .keys{display:none}
+  }
+  /* layar sempit: papan selebar layar, panel skor pindah ke bawah */
+  @media (max-width:560px){
+    .play .game{grid-template-columns:1fr;justify-items:center;gap:12px}
+    .play .side{display:grid;grid-template-columns:104px 1fr;gap:10px;width:100%}
+    .play .play-stats{grid-template-columns:repeat(3,1fr);gap:8px 10px}
+    .play .val{font-size:1rem}
+    .play .pad{width:100%}
+    /* tombol kontrol tepat di bawah papan, panel skor paling bawah */
+    .play .well{order:1}
+    .play .pad{order:2}
+    .play .side{order:3}
+  }
+
   /* ---------- kartu teal ---------- */
   .dark{padding:clamp(70px,10vw,120px) 22px clamp(50px,7vw,80px)}
   .teal{
@@ -419,6 +475,7 @@
     .marquee{overflow-x:auto}
     .tt-inner,.tt-caret,.tt-seg.ready .tt-pill{transition:none}
     .repo-dlg[open],.repo-dlg[open]::backdrop{animation:none}
+    .play .start,.play .pause,.play .pad button{transition:none}
     .tt-stage:not(.running) .tt-caret{animation:none}
   }
 </style>
@@ -430,6 +487,7 @@
   <ul>
     <li><a href="#projects">Projects</a></li>
     <li><a href="#typing">Typing</a></li>
+    <li><a href="#play">Play</a></li>
     <li><a href="#contact">Contact</a></li>
   </ul>
   <a class="right" href="https://github.com/ZuanCrisp" target="_blank" rel="noopener">
@@ -583,6 +641,65 @@
     </div>
   </section>
 
+  <section class="play" id="play" aria-labelledby="playTitle">
+    <div class="inner">
+      <div class="head">
+        <span class="eyebrow"><i></i><span>Play</span></span>
+        <h2 id="playTitle">Stack <mark>some blocks.</mark></h2>
+        <p class="lede">An endless falling block game. When the board fills up it clears, and your score keeps going.</p>
+      </div>
+
+      <div class="play-wrap">
+        <div class="keys" aria-label="Controls">
+          <kbd>← →</kbd><span>move</span>
+          <kbd>↑ or X</kbd><span>rotate clockwise</span>
+          <kbd>Z</kbd><span>rotate counter-clockwise</span>
+          <kbd>↓</kbd><span>soft drop</span>
+          <kbd>Space</kbd><span>hard drop</span>
+          <kbd>P</kbd><span>pause</span>
+          <kbd>M</kbd><span>sound on or off</span>
+          <p class="keys-note">The game pauses on its own when you scroll away.</p>
+        </div>
+
+        <div class="game">
+          <div class="well">
+            <canvas id="board" width="300" height="600" role="img" aria-label="Game board"></canvas>
+            <div class="overlay" id="overlay">
+              <div>
+                <strong id="ovTitle">Stack</strong>
+                <span id="ovText">Clear lines to score. The board resets when it fills.</span>
+                <button type="button" class="start" id="startBtn">Start game</button>
+              </div>
+            </div>
+          </div>
+          <div class="side">
+            <div class="box">
+              <div class="label">Next</div>
+              <canvas id="next" width="96" height="72" role="img" aria-label="Next piece"></canvas>
+            </div>
+            <div class="box play-stats">
+              <div><div class="label">Score</div><div class="val acc" id="score">0</div></div>
+              <div><div class="label">Lines</div><div class="val" id="lines">0</div></div>
+              <div><div class="label">Level</div><div class="val" id="level">1</div></div>
+              <div><div class="label">Board resets</div><div class="val" id="resets">0</div></div>
+              <div><div class="label">Best on this device</div><div class="val" id="best">0</div></div>
+            </div>
+            <button type="button" class="pause" id="pauseBtn" disabled>Pause</button>
+            <button type="button" class="pause" id="soundBtn" aria-pressed="true">Sound on</button>
+          </div>
+          <div class="pad" aria-label="Touch controls">
+            <button type="button" data-act="left" aria-label="Move left">Left</button>
+            <button type="button" data-act="rotate" aria-label="Rotate">Rotate</button>
+            <button type="button" data-act="right" aria-label="Move right">Right</button>
+            <button type="button" data-act="soft" aria-label="Soft drop">Down</button>
+            <button type="button" data-act="hard" aria-label="Hard drop">Drop</button>
+          </div>
+          <p class="sr-only" id="status" role="status" aria-live="polite"></p>
+        </div>
+      </div>
+    </div>
+  </section>
+
   <section class="dark" id="contact" aria-labelledby="ctaTitle">
     <div class="teal">
       <img id="avatar" src="https://github.com/ZuanCrisp.png?size=200" alt="Profile photo of Zuan" width="76" height="76">
@@ -601,5 +718,6 @@
 </a>
 
 <script src="/app.js?v=3" defer></script>
+<script src="/stack.js?v=10" defer></script>
 </body>
 </html>
