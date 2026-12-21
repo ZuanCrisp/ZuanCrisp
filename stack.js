@@ -202,10 +202,12 @@
 
   function resize(){
     var wrap = board.parentNode.parentNode;
-    var avail = Math.min(window.innerWidth - 40, 560);
-    var narrow = window.innerWidth <= 560, sideW = narrow ? 0 : 144;
-    var byW = Math.floor((Math.min(avail, wrap.parentNode.clientWidth || avail) - sideW - 14) / COLS);
-    var byH = Math.floor((window.innerHeight - (narrow ? 330 : 110)) / ROWS);
+    var narrow = window.innerWidth <= 560;
+    /* lebar dua panel samping + jarak (desktop), atau 0 di layar sempit */
+    var sideW = narrow ? 0 : (window.innerWidth <= 860 ? 2 * 132 + 2 * 12 : 2 * 150 + 2 * 16);
+    var avail = Math.min(window.innerWidth - 44, wrap.parentNode.clientWidth || window.innerWidth);
+    var byW = Math.floor((avail - sideW - 16) / COLS);
+    var byH = Math.floor((window.innerHeight - (narrow ? 324 : 110)) / ROWS);
     cell = Math.max(16, Math.min(38, byW, Math.max(byH, 18)));
     var dpr = window.devicePixelRatio || 1;
     board.style.width = cell * COLS + "px";
@@ -222,26 +224,58 @@
     draw();
     drawNext();
   }
-  /* balok bergaya bata: sisi atas-kiri terang, bawah-kanan gelap */
+  function rr(c2, x, y, w, h, r){
+    c2.beginPath();
+    if (c2.roundRect) c2.roundRect(x, y, w, h, r);
+    else c2.rect(x, y, w, h);
+  }
+  /* balok: sudut membulat, gradasi lembut dari atas, kilau tipis di bagian atas */
   function block(c2, x, y, s, color){
-    var b = Math.max(2, Math.round(s * 0.14));
-    c2.fillStyle = color;
-    c2.fillRect(x + 1, y + 1, s - 2, s - 2);
-    c2.fillStyle = "rgba(255,255,255,.38)";
-    c2.fillRect(x + 1, y + 1, s - 2, b);
-    c2.fillRect(x + 1, y + 1, b, s - 2);
-    c2.fillStyle = "rgba(0,0,0,.30)";
-    c2.fillRect(x + 1, y + s - 1 - b, s - 2, b);
-    c2.fillRect(x + s - 1 - b, y + 1, b, s - 2);
+    var pad = Math.max(1, s * 0.06), w = s - pad * 2, r = Math.max(2, s * 0.2);
+    var g = c2.createLinearGradient(0, y, 0, y + s);
+    g.addColorStop(0, color);
+    g.addColorStop(1, shade(color, -0.22));
+    c2.fillStyle = g;
+    rr(c2, x + pad, y + pad, w, w, r);
+    c2.fill();
+    c2.fillStyle = "rgba(255,255,255,.28)";
+    rr(c2, x + pad + w * 0.14, y + pad + w * 0.1, w * 0.72, Math.max(1.5, w * 0.12), w * 0.06);
+    c2.fill();
+  }
+  /* bayangan pendaratan: isi transparan + garis tepi warna balok */
+  function ghost(c2, x, y, s, color){
+    var pad = Math.max(1, s * 0.06), w = s - pad * 2, r = Math.max(2, s * 0.2);
+    rr(c2, x + pad + .5, y + pad + .5, w - 1, w - 1, r);
+    c2.fillStyle = hexA(color, 0.12);
+    c2.fill();
+    c2.strokeStyle = hexA(color, 0.55);
+    c2.lineWidth = 1.2;
+    c2.stroke();
+  }
+  function hexA(hex, a){
+    var n = parseInt(hex.slice(1), 16);
+    return "rgba(" + (n >> 16) + "," + ((n >> 8) & 255) + "," + (n & 255) + "," + a + ")";
+  }
+  function shade(hex, amt){
+    var n = parseInt(hex.slice(1), 16), f = 1 + amt;
+    var r = Math.round((n >> 16) * f), g = Math.round(((n >> 8) & 255) * f), b = Math.round((n & 255) * f);
+    return "rgb(" + r + "," + g + "," + b + ")";
   }
   function draw(){
     if (!grid) return;
     var W = cell * COLS, H = cell * ROWS;
-    ctx.fillStyle = "#0a0a0a";
+    var bg = ctx.createLinearGradient(0, 0, 0, H);
+    bg.addColorStop(0, "#0d0f10");
+    bg.addColorStop(1, "#070707");
+    ctx.fillStyle = bg;
     ctx.fillRect(0, 0, W, H);
-    ctx.strokeStyle = "#151515";
+    /* grid samar sebagai panduan kolom dan baris */
+    ctx.strokeStyle = "rgba(255,255,255,.035)";
     ctx.lineWidth = 1;
-    for (var x = 1; x < COLS; x++){ ctx.beginPath(); ctx.moveTo(x * cell + .5, 0); ctx.lineTo(x * cell + .5, H); ctx.stroke(); }
+    ctx.beginPath();
+    for (var x = 1; x < COLS; x++){ ctx.moveTo(x * cell + .5, 0); ctx.lineTo(x * cell + .5, H); }
+    for (var y = 1; y < ROWS; y++){ ctx.moveTo(0, y * cell + .5); ctx.lineTo(W, y * cell + .5); }
+    ctx.stroke();
     for (var r = 0; r < ROWS; r++){
       for (var c = 0; c < COLS; c++){ if (grid[r][c]) block(ctx, c * cell, r * cell, cell, grid[r][c]); }
     }
@@ -256,12 +290,16 @@
     if (piece){
       var gy = piece.y;
       while (!collides(piece.m, piece.x, gy + 1)) gy++;
-      ctx.strokeStyle = "rgba(255,255,255,.28)";
+      var col = SHAPES[piece.type].c;
       for (var pr = 0; pr < piece.m.length; pr++){
         for (var pc = 0; pc < piece.m[pr].length; pc++){
           if (!piece.m[pr][pc]) continue;
-          if (gy + pr >= 0) ctx.strokeRect((piece.x + pc) * cell + 1.5, (gy + pr) * cell + 1.5, cell - 3, cell - 3);
-          if (piece.y + pr >= 0) block(ctx, (piece.x + pc) * cell, (piece.y + pr) * cell, cell, SHAPES[piece.type].c);
+          if (gy + pr >= 0 && gy !== piece.y) ghost(ctx, (piece.x + pc) * cell, (gy + pr) * cell, cell, col);
+        }
+      }
+      for (var qr = 0; qr < piece.m.length; qr++){
+        for (var qc = 0; qc < piece.m[qr].length; qc++){
+          if (piece.m[qr][qc] && piece.y + qr >= 0) block(ctx, (piece.x + qc) * cell, (piece.y + qr) * cell, cell, col);
         }
       }
     }
@@ -313,7 +351,8 @@
     running = true; paused = false; last = 0; dropAcc = 0;
     overlay.hidden = true;
     pauseBtn.disabled = false;
-    pauseBtn.textContent = "Pause";
+    setPauseUi(false);
+    well.classList.add("live");
     SFX.start();
     /* geser halaman supaya papan pas di tengah layar */
     var g = board.parentNode.parentNode.getBoundingClientRect();
@@ -322,11 +361,16 @@
     requestAnimationFrame(loop);
   }
 
-  var soundBtn = document.getElementById("soundBtn");
+  var soundBtn = document.getElementById("soundBtn"), well = document.getElementById("well"), pauseLbl = document.getElementById("pauseLbl");
   function syncSound(){
     if (!soundBtn) return;
-    soundBtn.textContent = soundOn ? "Sound on" : "Sound off";
+    soundBtn.setAttribute("aria-label", soundOn ? "Sound on" : "Sound off");
+    soundBtn.setAttribute("title", soundOn ? "Sound on (M)" : "Sound off (M)");
     soundBtn.setAttribute("aria-pressed", soundOn ? "true" : "false");
+  }
+  function setPauseUi(on){
+    pauseLbl.textContent = on ? "Resume" : "Pause";
+    pauseBtn.querySelector("path").setAttribute("d", on ? "M8 5l11 7-11 7z" : "M8 5v14M16 5v14");
   }
   function toggleSound(){
     soundOn = !soundOn;
@@ -339,7 +383,8 @@
   function setPaused(on){
     if (!running) return;
     paused = on;
-    pauseBtn.textContent = on ? "Resume" : "Pause";
+    setPauseUi(on);
+    well.classList.toggle("live", !on);
     overlay.hidden = !on;
     if (on){
       ovTitle.textContent = "Paused";

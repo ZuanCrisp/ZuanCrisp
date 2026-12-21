@@ -359,54 +359,100 @@
   .play .eyebrow i{background:#fff}
   .play h2 mark{background:#fff;color:#000}
   .play .lede{color:#a3a3a3}
-  .play-wrap{margin-top:40px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:clamp(28px,5vw,60px);align-items:start;max-width:900px;margin-left:auto;margin-right:auto}
-  .play .keys{display:grid;grid-template-columns:auto 1fr;gap:10px 14px;font-size:.86rem;color:#a3a3a3;align-content:start;padding-top:8px}
-  .play kbd{font-family:var(--mono);font-size:.76rem;color:#e6e6e6;padding:3px 8px;border:1px solid #333;border-radius:6px;white-space:nowrap}
-  .play .keys-note{grid-column:1/-1;margin-top:8px;font-size:.8rem;color:#8a8a8a}
-  .play .game{display:grid;grid-template-columns:auto 128px;gap:16px;align-items:start}
-  .play .well{position:relative;border:1px solid #262626;border-radius:14px;background:#0a0a0a;padding:6px;line-height:0}
-  .play canvas{display:block;border-radius:8px}
-  .play .overlay{position:absolute;inset:0;display:grid;place-items:center;border-radius:14px;background:rgba(0,0,0,.72);text-align:center;padding:20px;line-height:1.5}
+  .play-wrap{margin-top:40px;display:flex;justify-content:center}
+  .play .game{display:grid;grid-template-columns:150px auto 150px;grid-template-areas:"l well r" "pad pad pad";gap:16px;align-items:start}
+  .play .side-l{grid-area:l}
+  .play .side-r{grid-area:r}
+  .play .well{grid-area:well}
+  .play .pad{grid-area:pad}
+  .play .side{display:flex;flex-direction:column;gap:12px}
+  .play .box{border:1px solid #232323;border-radius:16px;padding:14px;background:linear-gradient(180deg,#101010,#0a0a0a)}
+  .play .label{font-size:.7rem;color:#a3a3a3;font-weight:600;letter-spacing:.02em}
+  .play .val{font-size:1.15rem;font-weight:700;font-variant-numeric:tabular-nums;letter-spacing:-.02em;color:#fff}
+  .play .val.acc{color:var(--acc)}
+  .play #next{margin-top:8px;display:block}
+
+  /* daftar tombol keyboard */
+  .play .keys ul{list-style:none;margin-top:10px;display:grid;gap:8px}
+  .play .keys li{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:.76rem;color:#a3a3a3}
+  .play .keys li span{display:flex;gap:3px}
+  .play kbd{font-family:var(--mono);font-size:.7rem;color:#e6e6e6;min-width:22px;text-align:center;padding:2px 6px;border:1px solid #333;border-bottom-width:2px;border-radius:6px;background:#141414;white-space:nowrap}
+
+  /* papan */
+  .play .well{position:relative;border:1px solid #262626;border-radius:18px;background:#080808;padding:7px;line-height:0;transition:border-color .3s,box-shadow .3s}
+  .play .well.live{border-color:rgba(95,212,208,.35);box-shadow:0 0 0 1px rgba(95,212,208,.12),0 24px 70px -28px rgba(95,212,208,.45)}
+  .play canvas{display:block;border-radius:11px}
+  .play .overlay{position:absolute;inset:0;display:grid;place-items:center;border-radius:18px;background:rgba(0,0,0,.74);text-align:center;padding:20px;line-height:1.5}
   .play .overlay[hidden]{display:none}
-  .play .overlay strong{display:block;font-size:1.25rem;letter-spacing:-.02em}
-  .play .overlay span{display:block;margin-top:6px;font-size:.84rem;color:#b5b5b5}
-  .play .start{margin-top:16px;min-height:44px;padding:0 22px;border-radius:12px;background:#fff;color:#000;font-weight:700;font-size:.9rem;transition:background .2s,transform .12s}
+  .play .overlay strong{display:block;font-size:1.4rem;letter-spacing:-.03em}
+  .play .overlay span{display:block;margin:6px auto 0;max-width:220px;font-size:.84rem;color:#b5b5b5}
+  .play .start{margin-top:18px;min-height:46px;padding:0 24px;border-radius:12px;background:#fff;color:#000;font-weight:700;font-size:.9rem;transition:background .2s,transform .12s}
   .play .start:hover{background:#e6e6e6}
   .play .start:active{transform:scale(.96)}
-  .play .side{display:flex;flex-direction:column;gap:14px}
-  .play .box{border:1px solid #262626;border-radius:14px;padding:12px;background:#0a0a0a}
-  .play .play-stats{display:grid;gap:10px}
-  .play .label{font-size:.72rem;color:#a3a3a3;font-weight:600}
-  .play .val{font-size:1.2rem;font-weight:700;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
-  .play .val.acc{color:var(--acc)}
-  .play #next{margin-top:8px}
-  .play .pause{min-height:44px;border:1px solid #333;border-radius:12px;font-size:.84rem;font-weight:600;transition:border-color .2s,background .2s}
-  .play .pause:hover:not(:disabled){border-color:#777}
-  .play .pause:active:not(:disabled){background:#151515}
-  .play .pause:disabled{color:#6b6b6b}
-  .play .pad{display:none;grid-column:1/-1;grid-template-columns:repeat(5,1fr);gap:8px;margin-top:4px}
-  .play .pad button{min-height:52px;border:1px solid #333;border-radius:12px;background:#0d0d0d;font-weight:700;font-size:.8rem;touch-action:manipulation;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;transition:background .1s,transform .1s}
-  .play .pad button:active{background:#1c1c1c;transform:scale(.95)}
+
+  /* skor */
+  .play .play-stats{display:grid;gap:14px}
+  .play .stat-main .val{font-size:1.9rem;line-height:1.1}
+  .play .stat-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding-top:12px;border-top:1px solid #1e1e1e}
+  .play .stat-grid .val{font-size:1rem}
+  .play .stat-best{padding-top:12px;border-top:1px solid #1e1e1e}
+  .play .stat-best .val{font-size:1rem}
+
+  /* tombol pause & suara */
+  .play .ctrl-row{display:grid;grid-template-columns:1fr 46px;gap:8px}
+  .play .ctrl{min-height:46px;display:flex;align-items:center;justify-content:center;gap:8px;border:1px solid #2e2e2e;border-radius:12px;background:#0d0d0d;font-size:.84rem;font-weight:600;transition:border-color .2s,background .2s,transform .12s}
+  .play .ctrl svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+  .play .ctrl:hover:not(:disabled){border-color:#666}
+  .play .ctrl:active:not(:disabled){background:#1a1a1a;transform:scale(.96)}
+  .play .ctrl:disabled{color:#6b6b6b}
+  .play .ctrl-icon .snd-off{display:none}
+  .play .ctrl-icon[aria-pressed="false"] .snd-on{display:none}
+  .play .ctrl-icon[aria-pressed="false"] .snd-off{display:block}
+  .play .ctrl-icon[aria-pressed="false"]{color:#8a8a8a}
+  .play .keys-note{font-size:.74rem;color:#8a8a8a;line-height:1.45}
+
+  /* tombol sentuh bergaya gamepad */
+  .play .pad{display:none;justify-content:space-between;gap:14px;margin-top:2px}
+  .play .pad-group{display:flex;gap:8px}
+  .play .pad button{
+    width:58px;height:58px;display:grid;place-items:center;border:1px solid #2e2e2e;border-radius:16px;
+    background:linear-gradient(180deg,#151515,#0b0b0b);color:#f2f2f2;
+    touch-action:manipulation;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;
+    transition:background .1s,transform .1s,border-color .1s;
+  }
+  .play .pad button svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+  .play .pad button:active{background:#202020;border-color:#555;transform:scale(.93)}
+  .play .pad .pad-drop{width:auto;padding:0 18px;display:flex;gap:6px;background:#fff;color:#000;border-color:#fff;font-weight:700;font-size:.86rem}
+  .play .pad .pad-drop:active{background:#e0e0e0}
+
   @media (max-width:860px){
-    .play-wrap{grid-template-columns:1fr}
-    .play .keys{display:none}
-    .play .game{justify-content:center}
+    .play .game{grid-template-columns:132px auto 132px;gap:12px}
   }
   @media (hover:none),(pointer:coarse){
-    .play .pad{display:grid}
+    .play .pad{display:flex}
     .play .keys{display:none}
   }
-  /* layar sempit: papan selebar layar, panel skor pindah ke bawah */
+  /* layar sempit: baris atas (Next, skor, tombol), lalu papan, lalu tombol gamepad; semua muat satu layar */
   @media (max-width:560px){
-    .play .game{grid-template-columns:1fr;justify-items:center;gap:12px}
-    .play .side{display:grid;grid-template-columns:104px 1fr;gap:10px;width:100%}
-    .play .play-stats{grid-template-columns:repeat(3,1fr);gap:8px 10px}
-    .play .val{font-size:1rem}
-    .play .pad{width:100%}
-    /* tombol kontrol tepat di bawah papan, panel skor paling bawah */
-    .play .well{order:1}
-    .play .pad{order:2}
-    .play .side{order:3}
+    .play-wrap{display:block}
+    .play .game{grid-template-columns:84px 1fr;grid-template-areas:"l r" "well well" "pad pad";gap:10px}
+    .play .well{justify-self:center}
+    .play .keys,.play .keys-note{display:none}
+    .play .box{padding:10px 12px;border-radius:14px}
+    .play .side-l .box{height:100%}
+    .play .side-r{display:grid;grid-template-columns:1fr 46px;gap:8px}
+    .play .play-stats{grid-template-columns:repeat(3,1fr);gap:6px 10px;align-content:center}
+    .play .stat-grid{display:contents}
+    .play .stat-best{padding-top:0;border-top:0}
+    .play .play-stats .val,.play .stat-main .val{font-size:1rem;line-height:1.2}
+    .play .play-stats .label{font-size:.66rem}
+    .play .ctrl-row{grid-template-columns:46px;grid-auto-rows:46px}
+    .play .ctrl #pauseLbl{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+    .play .lbl-long{display:none}
+    /* lima tombol berbagi lebar layar; Drop sedikit lebih lebar */
+    .play .pad{display:grid;grid-template-columns:repeat(4,minmax(0,1fr)) minmax(0,1.5fr);gap:8px}
+    .play .pad-group{display:contents}
+    .play .pad button,.play .pad .pad-drop{width:auto;height:56px;padding:0}
   }
 
   /* ---------- kartu teal ---------- */
@@ -475,7 +521,7 @@
     .marquee{overflow-x:auto}
     .tt-inner,.tt-caret,.tt-seg.ready .tt-pill{transition:none}
     .repo-dlg[open],.repo-dlg[open]::backdrop{animation:none}
-    .play .start,.play .pause,.play .pad button{transition:none}
+    .play .start,.play .ctrl,.play .pad button,.play .well{transition:none}
     .tt-stage:not(.running) .tt-caret{animation:none}
   }
 </style>
@@ -650,19 +696,27 @@
       </div>
 
       <div class="play-wrap">
-        <div class="keys" aria-label="Controls">
-          <kbd>← →</kbd><span>move</span>
-          <kbd>↑ or X</kbd><span>rotate clockwise</span>
-          <kbd>Z</kbd><span>rotate counter-clockwise</span>
-          <kbd>↓</kbd><span>soft drop</span>
-          <kbd>Space</kbd><span>hard drop</span>
-          <kbd>P</kbd><span>pause</span>
-          <kbd>M</kbd><span>sound on or off</span>
-          <p class="keys-note">The game pauses on its own when you scroll away.</p>
-        </div>
-
         <div class="game">
-          <div class="well">
+          <div class="side side-l">
+            <div class="box">
+              <div class="label">Next</div>
+              <canvas id="next" width="96" height="72" role="img" aria-label="Next piece"></canvas>
+            </div>
+            <div class="box keys" aria-label="Keyboard controls">
+              <div class="label">Keys</div>
+              <ul>
+                <li><span><kbd>←</kbd><kbd>→</kbd></span>move</li>
+                <li><span><kbd>↑</kbd><kbd>X</kbd></span>rotate</li>
+                <li><span><kbd>Z</kbd></span>rotate back</li>
+                <li><span><kbd>↓</kbd></span>soft drop</li>
+                <li><span><kbd>Space</kbd></span>drop</li>
+                <li><span><kbd>P</kbd></span>pause</li>
+                <li><span><kbd>M</kbd></span>sound</li>
+              </ul>
+            </div>
+          </div>
+
+          <div class="well" id="well">
             <canvas id="board" width="300" height="600" role="img" aria-label="Game board"></canvas>
             <div class="overlay" id="overlay">
               <div>
@@ -672,27 +726,39 @@
               </div>
             </div>
           </div>
-          <div class="side">
-            <div class="box">
-              <div class="label">Next</div>
-              <canvas id="next" width="96" height="72" role="img" aria-label="Next piece"></canvas>
-            </div>
+
+          <div class="side side-r">
             <div class="box play-stats">
-              <div><div class="label">Score</div><div class="val acc" id="score">0</div></div>
-              <div><div class="label">Lines</div><div class="val" id="lines">0</div></div>
-              <div><div class="label">Level</div><div class="val" id="level">1</div></div>
-              <div><div class="label">Board resets</div><div class="val" id="resets">0</div></div>
-              <div><div class="label">Best on this device</div><div class="val" id="best">0</div></div>
+              <div class="stat-main"><div class="label">Score</div><div class="val acc" id="score">0</div></div>
+              <div class="stat-grid">
+                <div><div class="label">Lines</div><div class="val" id="lines">0</div></div>
+                <div><div class="label">Level</div><div class="val" id="level">1</div></div>
+                <div><div class="label">Resets</div><div class="val" id="resets">0</div></div>
+              </div>
+              <div class="stat-best"><div class="label">Best<span class="lbl-long"> on this device</span></div><div class="val" id="best">0</div></div>
             </div>
-            <button type="button" class="pause" id="pauseBtn" disabled>Pause</button>
-            <button type="button" class="pause" id="soundBtn" aria-pressed="true">Sound on</button>
+            <div class="ctrl-row">
+              <button type="button" class="ctrl" id="pauseBtn" disabled>
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14M16 5v14"/></svg><span id="pauseLbl">Pause</span>
+              </button>
+              <button type="button" class="ctrl ctrl-icon" id="soundBtn" aria-pressed="true" aria-label="Sound on">
+                <svg class="snd-on" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4zM16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg>
+                <svg class="snd-off" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4zM17 9l5 6M22 9l-5 6"/></svg>
+              </button>
+            </div>
+            <p class="keys-note">Pauses on its own when you scroll away.</p>
           </div>
+
           <div class="pad" aria-label="Touch controls">
-            <button type="button" data-act="left" aria-label="Move left">Left</button>
-            <button type="button" data-act="rotate" aria-label="Rotate">Rotate</button>
-            <button type="button" data-act="right" aria-label="Move right">Right</button>
-            <button type="button" data-act="soft" aria-label="Soft drop">Down</button>
-            <button type="button" data-act="hard" aria-label="Hard drop">Drop</button>
+            <div class="pad-group">
+              <button type="button" data-act="left" aria-label="Move left"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+              <button type="button" data-act="soft" aria-label="Soft drop"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9l7 7 7-7"/></svg></button>
+              <button type="button" data-act="right" aria-label="Move right"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+            </div>
+            <div class="pad-group">
+              <button type="button" data-act="rotate" aria-label="Rotate"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12a7 7 0 1 1-2.05-4.95M19 4v4h-4"/></svg></button>
+              <button type="button" class="pad-drop" data-act="hard" aria-label="Hard drop"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l6 6 6-6M6 12l6 6 6-6"/></svg><span>Drop</span></button>
+            </div>
           </div>
           <p class="sr-only" id="status" role="status" aria-live="polite"></p>
         </div>
@@ -718,6 +784,6 @@
 </a>
 
 <script src="/app.js?v=3" defer></script>
-<script src="/stack.js?v=10" defer></script>
+<script src="/stack.js?v=13" defer></script>
 </body>
 </html>
