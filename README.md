@@ -1,5 +1,5 @@
 <p>
-<a href="https://zuancrisp.web.id"><picture><source media="(max-width: 640px)" srcset=".github/overview/hero-m.svg"><img src=".github/overview/hero.svg" width="100%" align="top" alt="Falling blocks land and spell ZUAN. Vibe coder, open source collector."></picture></a>
+<a href="https://zuancrisp.web.id"><picture><source media="(max-width: 640px)" srcset=".github/overview/hero-vibe-m.svg"><img src=".github/overview/hero-vibe.svg" width="100%" align="top" alt="Falling blocks land and spell VIBE. Vibe coder, open source collector."></picture></a>
 <a href="https://github.com/ZuanCrisp/Zelda-OOT-Port"><picture><source media="(max-width: 640px)" srcset=".github/overview/1-m.svg"><img src=".github/overview/1.svg" width="100%" align="top" alt="Zelda-OOT-Port, C++: Ocarina of Time as a native Windows build with a Vulkan renderer."></picture></a>
 <a href="https://github.com/ZuanCrisp/Mister-Download-Manager"><picture><source media="(max-width: 640px)" srcset=".github/overview/2-m.svg"><img src=".github/overview/2.svg" width="100%" align="top" alt="Mister-Download-Manager, Rust: a clean-room download manager for Windows, Mac and Linux."></picture></a>
 <a href="https://github.com/ZuanCrisp/Zelda-TOTK-Port"><picture><source media="(max-width: 640px)" srcset=".github/overview/3-m.svg"><img src=".github/overview/3.svg" width="100%" align="top" alt="Zelda-TOTK-Port, C: Tears of the Kingdom, statically recompiled to native Windows."></picture></a>
@@ -11,9 +11,9 @@
 </p>
 
 <p align="center">
-  <a href="https://zuancrisp.web.id">zuancrisp.web.id</a> /
+  <a href="https://zuancrisp.web.id">Website</a> /
   <a href="https://github.com/ZuanCrisp?tab=repositories">All repos</a> /
   <a href="https://zuancrisp.web.id/#typing">Typing test</a>
 </p>
 
-<p align="center"><sub>© 2026 ZuanCrisp. The artwork on this page was drawn for this profile. Please don't reuse it.</sub></p>
+<p align="center"><sub>The artwork on this page was drawn for this profile. Please don't reuse it.</sub></p>
