@@ -11,5 +11,3 @@
   <a href="https://github.com/ZuanCrisp?tab=repositories">All repos</a> /
   <a href="https://zuancrisp.web.id/#typing">Typing test</a>
 </p>
-
-<p align="center"><sub>The artwork on this page was drawn for this profile. Please don't reuse it.</sub></p>
