@@ -25,6 +25,57 @@
     "GDScript":"#355570","Batchfile":"#C1F12E","Objective-C":"#438eff","Assembly":"#6E4C13"
   };
   function langColor(name){ return LANG_COLORS[name] || "#9a9a9a"; }
+
+  /* kartu skor 1200x630 yang bisa diunduh atau dibagikan; dipakai tes mengetik dan Stack */
+  window.ZuanCard = {
+    save: function(o){
+      var W = 1200, H = 630, c = document.createElement("canvas");
+      c.width = W; c.height = H;
+      var x = c.getContext("2d");
+      function draw(){
+        var bg = x.createLinearGradient(0, 0, W, H);
+        bg.addColorStop(0, "#0b0b0b"); bg.addColorStop(1, "#030303");
+        x.fillStyle = bg; x.fillRect(0, 0, W, H);
+        var glow = x.createRadialGradient(W * 0.82, H * 0.2, 10, W * 0.82, H * 0.2, 520);
+        glow.addColorStop(0, "rgba(95,212,208,.28)"); glow.addColorStop(1, "rgba(95,212,208,0)");
+        x.fillStyle = glow; x.fillRect(0, 0, W, H);
+        var F = "'Plus Jakarta Sans', system-ui, sans-serif";
+        x.fillStyle = "#fff"; x.font = "800 40px " + F; x.textBaseline = "alphabetic";
+        x.fillText("/zuan", 72, 104);
+        x.fillStyle = "#a3a3a3"; x.font = "600 30px " + F;
+        x.fillText(o.kind, 72, 228);
+        x.fillStyle = "#5fd4d0"; x.font = "700 190px " + F;
+        var val = String(o.value);
+        x.fillText(val, 64, 410);
+        var vw = x.measureText(val).width;
+        x.fillStyle = "#e6e6e6"; x.font = "600 40px " + F;
+        x.fillText(o.unit, 64 + vw + 24, 410);
+        x.fillStyle = "#cfcfcf"; x.font = "500 30px " + F;
+        x.fillText(o.details.join("   ·   "), 72, 480);
+        x.fillStyle = "#8a8a8a"; x.font = "600 26px " + F;
+        x.fillText("zuancrisp.web.id", 72, 566);
+        var d = new Date().toLocaleDateString("en-US", {day:"numeric", month:"short", year:"numeric"});
+        x.textAlign = "right"; x.fillText(d, W - 72, 566); x.textAlign = "left";
+        c.toBlob(function(blob){
+          if (!blob) return;
+          var name = o.file + ".png";
+          var file = typeof File === "function" ? new File([blob], name, {type:"image/png"}) : null;
+          var touch = window.matchMedia("(pointer: coarse)").matches;
+          if (touch && file && navigator.canShare && navigator.canShare({files:[file]})){
+            navigator.share({files:[file], title:o.kind + " on zuancrisp.web.id"}).catch(function(){});
+            return;
+          }
+          var url = URL.createObjectURL(blob), a = document.createElement("a");
+          a.href = url; a.download = name;
+          document.body.appendChild(a); a.click(); a.remove();
+          setTimeout(function(){ URL.revokeObjectURL(url); }, 4000);
+        }, "image/png");
+      }
+      if (document.fonts && document.fonts.load){
+        Promise.all([document.fonts.load("700 190px 'Plus Jakarta Sans'"), document.fonts.load("800 40px 'Plus Jakarta Sans'")]).then(draw, draw);
+      } else draw();
+    }
+  };
   var grid = document.getElementById("repos");
   var allRepos = [];
   var sortMode = "recent";
@@ -515,6 +566,7 @@
         by.appendChild(b);
       }
       drawChart(secs);
+      lastResult = {net:net, acc:acc, raw:raw, label:label, secs:Math.round(secs)};
 
       var bestEl = document.getElementById("ttBest"), key = "tt-best:" + label.replace(/ /g, ":"), best = 0;
       try { best = parseInt(localStorage.getItem(key), 10) || 0; } catch (e) {}
@@ -621,6 +673,15 @@
     window.addEventListener("resize", slideAll);
     document.getElementById("ttNext").addEventListener("click", function(){ reset(false); input.focus(); });
     document.getElementById("ttRetry").addEventListener("click", function(){ reset(true); input.focus(); });
+    var lastResult = null;
+    document.getElementById("ttShare").addEventListener("click", function(){
+      if (!lastResult) return;
+      window.ZuanCard.save({
+        kind:"Typing test", value:lastResult.net, unit:"wpm",
+        details:[lastResult.acc + "% accuracy", lastResult.raw + " raw", lastResult.label, lastResult.secs + "s"],
+        file:"zuan-typing-" + lastResult.net + "wpm"
+      });
+    });
 
     reset(false);
 
@@ -634,6 +695,81 @@
       reposFailed: function(){ repoNote.textContent = "Repo names could not be loaded right now, so that option is off."; }
     };
   })();
+
+  /* ---------- aktivitas GitHub terbaru ---------- */
+  var actList = document.getElementById("actList");
+  var ACT_ICONS = {
+    push:"M12 19V5M6 11l6-6 6 6", create:"M12 5v14M5 12h14", star:"M12 4l2.5 5.2 5.5.8-4 3.9 1 5.5-5-2.7-5 2.7 1-5.5-4-3.9 5.5-.8z",
+    fork:"M7 4v6a4 4 0 0 0 4 4h2a4 4 0 0 0 4-4V4M12 14v6", release:"M4 12l8-8h7v7l-8 8zM15 8h.01", pr:"M6 8.5v7M18 10v5.5M18 10a4 4 0 0 0-4-4h-3M13 3.5 10.5 6 13 8.5M6 3.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5zM6 15.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5zM18 15.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5z", issue:"M12 8v5M12 16h.01M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18z", other:"M5 12h14"
+  };
+  function ago(iso){
+    var s = Math.max(1, Math.round((Date.now() - new Date(iso)) / 1000));
+    if (s < 60) return s + "s ago";
+    var m = Math.round(s / 60); if (m < 60) return m + "m ago";
+    var h = Math.round(m / 60); if (h < 24) return h + "h ago";
+    var d = Math.round(h / 24); if (d < 30) return d + "d ago";
+    return fmtDate(iso);
+  }
+  function describe(ev){
+    var repo = ev.repo && ev.repo.name ? ev.repo.name : "", short = repo.indexOf(USER + "/") === 0 ? repo.slice(USER.length + 1) : repo;
+    var p = ev.payload || {}, url = "https://github.com/" + repo;
+    switch (ev.type){
+      case "PushEvent":
+        var n = p.size || (p.commits ? p.commits.length : 0) || 1;
+        var msg = p.commits && p.commits.length ? p.commits[p.commits.length - 1].message.split("\n")[0] : "";
+        return {icon:"push", text:["Pushed " + n + (n === 1 ? " commit to " : " commits to "), short], sub:msg, url:url};
+      case "CreateEvent":
+        if (p.ref_type === "repository") return {icon:"create", text:["Created repository ", short], sub:p.description || "", url:url};
+        return {icon:"create", text:["Created " + p.ref_type + " " + (p.ref || "") + " in ", short], url:url};
+      case "WatchEvent": return {icon:"star", text:["Starred ", repo], url:url};
+      case "ForkEvent": return {icon:"fork", text:["Forked ", repo], url:p.forkee && p.forkee.html_url ? p.forkee.html_url : url};
+      case "ReleaseEvent": return {icon:"release", text:["Published release " + (p.release && (p.release.name || p.release.tag_name) || "") + " of ", short], url:p.release && p.release.html_url || url};
+      case "PullRequestEvent": return {icon:"pr", text:[(p.action === "closed" && p.pull_request && p.pull_request.merged ? "Merged" : cap(p.action || "updated")) + " a pull request in ", short], sub:p.pull_request && p.pull_request.title || "", url:p.pull_request && p.pull_request.html_url || url};
+      case "IssuesEvent": return {icon:"issue", text:[cap(p.action || "updated") + " an issue in ", short], sub:p.issue && p.issue.title || "", url:p.issue && p.issue.html_url || url};
+      case "PublicEvent": return {icon:"create", text:["Made public ", short], url:url};
+      default: return null;
+    }
+  }
+  function cap(w){ return w.charAt(0).toUpperCase() + w.slice(1); }
+  function actIcon(name){
+    var ns = "http://www.w3.org/2000/svg", sv = document.createElementNS(ns, "svg"), pth = document.createElementNS(ns, "path");
+    sv.setAttribute("viewBox", "0 0 24 24"); sv.setAttribute("aria-hidden", "true");
+    pth.setAttribute("d", ACT_ICONS[name] || ACT_ICONS.other); sv.appendChild(pth);
+    return sv;
+  }
+  function actMessage(text, withLink){
+    actList.textContent = "";
+    var li = document.createElement("li");
+    li.className = "act-empty";
+    li.textContent = text + " ";
+    if (withLink){
+      var a = document.createElement("a");
+      a.href = "https://github.com/" + USER; a.target = "_blank"; a.rel = "noopener"; a.textContent = "See it on GitHub";
+      li.appendChild(a);
+    }
+    actList.appendChild(li);
+  }
+  fetch("https://api.github.com/users/" + USER + "/events/public?per_page=40")
+    .then(function(r){ if (!r.ok) throw 0; return r.json(); })
+    .then(function(events){
+      var items = [];
+      events.forEach(function(ev){ var d = describe(ev); if (d && items.length < 7){ d.at = ev.created_at; items.push(d); } });
+      if (!items.length){ actMessage("No public activity in the last few weeks.", true); return; }
+      actList.textContent = "";
+      items.forEach(function(it){
+        var li = document.createElement("li"), a = document.createElement("a");
+        a.className = "act-row"; a.href = it.url; a.target = "_blank"; a.rel = "noopener";
+        var ic = document.createElement("span"); ic.className = "act-ico"; ic.appendChild(actIcon(it.icon));
+        var tx = document.createElement("span"); tx.className = "act-text";
+        tx.appendChild(document.createTextNode(it.text[0]));
+        var b = document.createElement("b"); b.textContent = it.text[1]; tx.appendChild(b);
+        if (it.sub){ var sm = document.createElement("small"); sm.textContent = it.sub; tx.appendChild(sm); }
+        var tm = document.createElement("time"); tm.className = "act-time"; tm.dateTime = it.at; tm.textContent = ago(it.at); tm.title = new Date(it.at).toLocaleString("en-US");
+        a.appendChild(ic); a.appendChild(tx); a.appendChild(tm);
+        li.appendChild(a); actList.appendChild(li);
+      });
+    })
+    .catch(function(){ actMessage("Recent activity could not be loaded right now.", true); });
 
   /* profil */
   fetch("https://api.github.com/users/" + USER)
@@ -760,6 +896,111 @@
     if (e.key === "/" && t !== "INPUT" && t !== "TEXTAREA" && !e.target.isContentEditable && !dlg.open){
       e.preventDefault();
       openDlg();
+    }
+  });
+
+  /* ---------- command palette (Ctrl+K) ---------- */
+  var cmdDlg = document.getElementById("cmdDlg"), cmdQ = document.getElementById("cmdQ"), cmdList = document.getElementById("cmdList");
+  var cmdItems = [], cmdSel = 0;
+  var ICONS = {
+    go:"M5 12h14M13 6l6 6-6 6", type:"M3 7h18v10H3zM7 11h1M11 11h1M15 11h1M8 14h8", play:"M4 6h6v6H4zM10 12h6v6h-6zM14 6h6v6h-6z",
+    search:"M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM20 20l-3.6-3.6", gh:"M7 17L17 7M9 7h8v8", repo:"M5 4h11l3 3v13H5zM9 9h6M9 13h6"
+  };
+  function scrollToId(id){ var el = document.getElementById(id); if (el) el.scrollIntoView({behavior:reduceMotion ? "auto" : "smooth"}); }
+  var COMMANDS = [
+    {sec:"Go to", label:"Projects", icon:"go", keys:"projects recent work repos", run:function(){ scrollToId("projects"); }},
+    {sec:"Go to", label:"Typing test", icon:"go", keys:"typing wpm keyboard", run:function(){ scrollToId("typing"); }},
+    {sec:"Go to", label:"Play", icon:"go", keys:"play game stack blocks", run:function(){ scrollToId("play"); }},
+    {sec:"Go to", label:"Contact", icon:"go", keys:"contact github connect", run:function(){ scrollToId("contact"); }},
+    {sec:"Actions", label:"Start a typing test", icon:"type", keys:"typing start test wpm", run:function(){ scrollToId("typing"); setTimeout(function(){ document.getElementById("ttCover").click(); }, reduceMotion ? 0 : 450); }},
+    {sec:"Actions", label:"Play Stack", icon:"play", keys:"game stack play blocks start", run:function(){ scrollToId("play"); setTimeout(function(){ var b = document.getElementById("startBtn"); if (b && !document.getElementById("overlay").hidden) b.click(); }, reduceMotion ? 0 : 450); }},
+    {sec:"Actions", label:"Search all repositories", icon:"search", keys:"search repositories repos find all", hint:"/", run:function(){ openDlg(); }},
+    {sec:"Actions", label:"Open GitHub profile", icon:"gh", keys:"github profile open", hint:"new tab", run:function(){ window.open("https://github.com/" + USER, "_blank", "noopener"); }}
+  ];
+  function svgIcon(name){
+    var ns = "http://www.w3.org/2000/svg", sv = document.createElementNS(ns, "svg"), pth = document.createElementNS(ns, "path");
+    sv.setAttribute("viewBox", "0 0 24 24"); sv.setAttribute("aria-hidden", "true");
+    pth.setAttribute("d", ICONS[name]); sv.appendChild(pth);
+    return sv;
+  }
+  function renderCmd(){
+    var q = cmdQ.value.trim().toLowerCase(), words = q.split(/\s+/).filter(Boolean);
+    /* cocok kalau setiap kata yang diketik ada, urutan bebas */
+    function hit(text){ text = text.toLowerCase(); return words.every(function(w){ return text.indexOf(w) >= 0; }); }
+    cmdItems = COMMANDS.filter(function(c){ return !q || hit(c.label + " " + c.keys); });
+    /* nama perintah yang paling mirip dengan ketikan ditaruh paling atas */
+    if (q){
+      var rank = function(c){ var l = c.label.toLowerCase(); return l === q ? 3 : l.indexOf(q) >= 0 ? 2 : hit(l) ? 1 : 0; };
+      cmdItems = cmdItems.map(function(c, i){ return {c:c, r:rank(c), i:i}; })
+        .sort(function(a, b){ return b.r - a.r || a.i - b.i; })
+        .map(function(x){ return x.c; });
+    }
+    if (q && rawRepos.length){
+      rawRepos.filter(function(r){ return hit(r.name + " " + (r.description || "") + " " + (r.language || "")); }).slice(0, 6).forEach(function(r){
+        cmdItems.push({sec:"Repositories", label:r.name, icon:"repo", hint:r.language || "", run:function(){ window.open(r.html_url, "_blank", "noopener"); }});
+      });
+    }
+    cmdList.textContent = "";
+    cmdSel = Math.min(cmdSel, Math.max(0, cmdItems.length - 1));
+    if (!cmdItems.length){
+      var none = document.createElement("li");
+      none.className = "cmd-none";
+      none.textContent = "Nothing matches \"" + cmdQ.value.trim() + "\".";
+      cmdList.appendChild(none);
+      cmdQ.removeAttribute("aria-activedescendant");
+      return;
+    }
+    var lastSec = "";
+    cmdItems.forEach(function(c, i){
+      if (c.sec !== lastSec){
+        var h = document.createElement("li");
+        h.className = "cmd-sec"; h.setAttribute("role", "presentation"); h.textContent = c.sec;
+        cmdList.appendChild(h); lastSec = c.sec;
+      }
+      var li = document.createElement("li");
+      li.className = "cmd-item"; li.id = "cmd-" + i; li.setAttribute("role", "option");
+      li.setAttribute("aria-selected", i === cmdSel ? "true" : "false");
+      var ic = document.createElement("span"); ic.className = "ci"; ic.appendChild(svgIcon(c.icon));
+      li.appendChild(ic);
+      li.appendChild(document.createTextNode(c.label));
+      if (c.hint){ var sm = document.createElement("small"); sm.textContent = c.hint; li.appendChild(sm); }
+      li.addEventListener("mousemove", function(){ if (cmdSel !== i){ cmdSel = i; markSel(); } });
+      li.addEventListener("click", function(){ runCmd(i); });
+      cmdList.appendChild(li);
+    });
+    markSel();
+  }
+  function markSel(){
+    cmdList.querySelectorAll(".cmd-item").forEach(function(li){ li.setAttribute("aria-selected", li.id === "cmd-" + cmdSel ? "true" : "false"); });
+    var cur = document.getElementById("cmd-" + cmdSel);
+    if (cur){ cmdQ.setAttribute("aria-activedescendant", cur.id); cur.scrollIntoView({block:"nearest"}); }
+  }
+  function runCmd(i){
+    var c = cmdItems[i];
+    if (!c) return;
+    cmdDlg.close();
+    c.run();
+  }
+  function openCmd(){
+    if (dlg.open) dlg.close();
+    cmdQ.value = ""; cmdSel = 0; renderCmd();
+    if (typeof cmdDlg.showModal === "function"){ if (!cmdDlg.open) cmdDlg.showModal(); } else cmdDlg.setAttribute("open", "");
+    document.documentElement.style.overflow = "hidden";
+    cmdQ.focus();
+  }
+  cmdDlg.addEventListener("close", function(){ document.documentElement.style.overflow = ""; });
+  cmdDlg.addEventListener("click", function(e){ if (e.target === cmdDlg) cmdDlg.close(); });
+  document.getElementById("openCmd").addEventListener("click", openCmd);
+  cmdQ.addEventListener("input", function(){ cmdSel = 0; renderCmd(); });
+  cmdQ.addEventListener("keydown", function(e){
+    if (e.key === "ArrowDown"){ e.preventDefault(); if (cmdItems.length){ cmdSel = (cmdSel + 1) % cmdItems.length; markSel(); } }
+    else if (e.key === "ArrowUp"){ e.preventDefault(); if (cmdItems.length){ cmdSel = (cmdSel - 1 + cmdItems.length) % cmdItems.length; markSel(); } }
+    else if (e.key === "Enter"){ e.preventDefault(); runCmd(cmdSel); }
+  });
+  document.addEventListener("keydown", function(e){
+    if ((e.ctrlKey || e.metaKey) && (e.key === "k" || e.key === "K")){
+      e.preventDefault();
+      if (cmdDlg.open) cmdDlg.close(); else openCmd();
     }
   });
 

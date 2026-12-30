@@ -58,8 +58,14 @@
   .nav ul{display:flex;gap:30px;list-style:none}
   .nav ul a{opacity:.85;transition:opacity .2s}
   .nav ul a:hover{opacity:1}
-  .nav .right{justify-self:end;display:flex;align-items:center;gap:8px;opacity:.9}
-  .nav .right:hover{opacity:1}
+  .nav .right{justify-self:end;display:flex;align-items:center;gap:14px}
+  .nav .gh{display:flex;align-items:center;gap:8px;opacity:.9;transition:opacity .2s}
+  .nav .gh:hover{opacity:1}
+  .cmd-btn{display:inline-flex;align-items:center;gap:8px;min-height:36px;padding:0 10px;border:1px solid rgba(255,255,255,.16);border-radius:10px;color:#d6d6d6;font-size:.8rem;transition:border-color .2s,background .2s}
+  .cmd-btn:hover{border-color:rgba(255,255,255,.4);color:#fff}
+  .cmd-btn:active{background:rgba(255,255,255,.08)}
+  .nav .cmd-btn svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round}
+  .cmd-btn kbd{font-family:var(--mono);font-size:.7rem;color:inherit}
   .nav svg{width:16px;height:16px;fill:currentColor}
 
   /* ---------- hero ---------- */
@@ -277,6 +283,47 @@
   .dlg-empty{padding:30px 14px;text-align:center;color:#5f5f5f}
   .dlg-empty a{font-weight:700;text-decoration:underline}
 
+  /* ---------- aktivitas GitHub ---------- */
+  .activity{max-width:720px;margin:56px auto 0}
+  .act-head{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-bottom:12px}
+  .act-head h3{font-size:1.15rem;letter-spacing:-.02em}
+  .act-more{font-size:.84rem;font-weight:600;color:#3a3a3a;text-decoration:underline;text-underline-offset:3px}
+  .act-more:hover{color:#000}
+  .act-list{list-style:none;border:1px solid var(--line-light);border-radius:20px;background:#fff;overflow:hidden}
+  .act-list li + li{border-top:1px solid #efefef}
+  .act-row{display:grid;grid-template-columns:32px 1fr auto;gap:12px;align-items:center;padding:13px 16px;transition:background .15s}
+  a.act-row:hover,a.act-row:focus-visible{background:#f7f7f7}
+  .act-ico{width:32px;height:32px;border-radius:10px;display:grid;place-items:center;background:#f1f1f1;color:#0a0a0a}
+  .act-ico svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+  .act-text{font-size:.92rem;color:#2a2a2a;min-width:0}
+  .act-text b{font-weight:700;color:#0a0a0a;word-break:break-word}
+  .act-text small{display:block;color:#6b6b6b;font-size:.8rem;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .act-time{font-size:.78rem;color:#6b6b6b;white-space:nowrap}
+  .act-empty{padding:22px 16px;text-align:center;color:#5f5f5f;font-size:.92rem}
+  .act-empty a{font-weight:700;text-decoration:underline}
+
+  /* ---------- command palette ---------- */
+  .cmd-dlg{width:min(620px,calc(100% - 24px));margin-top:12vh}
+  .cmd-top{display:flex;align-items:center;gap:12px;padding:16px 18px;border-bottom:1px solid #e4e4e4;color:#6b6b6b}
+  .cmd-top svg{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round}
+  .cmd-top input{flex:1;min-width:0;border:0;outline:0;background:transparent;font:inherit;font-size:16px;color:#0a0a0a}
+  .cmd-top input::placeholder{color:#767676}
+  .cmd-dlg:has(#cmdQ:focus-visible) .cmd-top{box-shadow:inset 0 -2px 0 #0a0a0a}
+  .cmd-dlg kbd{font-family:var(--mono);font-size:.7rem;color:#3a3a3a;padding:2px 6px;border:1px solid #d4d4d4;border-bottom-width:2px;border-radius:6px;background:#fff}
+  .cmd-list{list-style:none;max-height:min(52vh,420px);overflow-y:auto;overscroll-behavior:contain;padding:8px}
+  .cmd-sec{padding:10px 10px 4px;font-size:.72rem;font-weight:600;color:#6b6b6b}
+  .cmd-item{display:flex;align-items:center;gap:12px;padding:11px 12px;border-radius:12px;cursor:pointer;color:#1a1a1a;font-size:.94rem}
+  .cmd-item .ci{width:30px;height:30px;flex:none;border-radius:9px;display:grid;place-items:center;background:#efefef}
+  .cmd-item .ci svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+  .cmd-item small{margin-left:auto;color:#6b6b6b;font-size:.78rem;white-space:nowrap}
+  .cmd-item[aria-selected="true"]{background:#0a0a0a;color:#fff}
+  .cmd-item[aria-selected="true"] .ci{background:#2a2a2a}
+  .cmd-item[aria-selected="true"] small{color:#bdbdbd}
+  .cmd-none{padding:24px 12px;text-align:center;color:#5f5f5f}
+  .cmd-foot{display:flex;gap:16px;justify-content:flex-end;padding:10px 16px;border-top:1px solid #e4e4e4;font-size:.76rem;color:#6b6b6b}
+  .cmd-foot span{display:inline-flex;gap:4px;align-items:center}
+  @media (hover:none),(pointer:coarse){ .cmd-foot,.cmd-esc{display:none} }
+
   /* ---------- tes mengetik ---------- */
   .typing{padding:clamp(80px,11vw,130px) 22px 0;--acc:#5fd4d0}
   .typing .eyebrow{color:#a3a3a3}
@@ -389,6 +436,10 @@
   .play .start{margin-top:18px;min-height:46px;padding:0 24px;border-radius:12px;background:#fff;color:#000;font-weight:700;font-size:.9rem;transition:background .2s,transform .12s}
   .play .start:hover{background:#e6e6e6}
   .play .start:active{transform:scale(.96)}
+  .play .share-btn{display:block;margin:10px auto 0;min-height:44px;padding:0 18px;border-radius:12px;border:1px solid #444;color:#fff;font-weight:600;font-size:.86rem;transition:border-color .2s,background .2s}
+  .play .share-btn:hover{border-color:#888}
+  .play .share-btn:active{background:#1a1a1a}
+  .play .share-btn[hidden]{display:none}
 
   /* skor */
   .play .play-stats{display:grid;gap:14px}
@@ -508,6 +559,8 @@
     .nav{padding:0 18px;grid-template-columns:1fr auto}
     .nav.scrolled{padding:0 18px}
     .nav ul{display:none}
+    .cmd-btn kbd{display:none}
+    .cmd-btn{min-height:40px;min-width:40px;justify-content:center}
     .float{display:none}
     .tt-hint{display:none}
     .tt-score{grid-template-columns:1fr}
@@ -536,10 +589,16 @@
     <li><a href="#play">Play</a></li>
     <li><a href="#contact">Contact</a></li>
   </ul>
-  <a class="right" href="https://github.com/ZuanCrisp" target="_blank" rel="noopener">
+  <div class="right">
+  <button type="button" class="cmd-btn" id="openCmd" aria-haspopup="dialog" aria-controls="cmdDlg" aria-label="Open command palette (Ctrl+K)" title="Command palette (Ctrl+K)">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.6-3.6"/></svg>
+    <kbd>Ctrl K</kbd>
+  </button>
+  <a class="gh" href="https://github.com/ZuanCrisp" target="_blank" rel="noopener">
     <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg>
     <span>GitHub</span>
   </a>
+  </div>
 </nav>
 
 <header class="hero" id="top">
@@ -596,6 +655,14 @@
       <div class="all-wrap">
         <button type="button" class="all-btn" id="openAll" aria-haspopup="dialog" aria-controls="repoDlg">Browse all repositories <span id="allCount"></span></button>
       </div>
+
+      <div class="activity" aria-labelledby="actTitle">
+        <div class="act-head">
+          <h3 id="actTitle">Latest activity</h3>
+          <a class="act-more" href="https://github.com/ZuanCrisp" target="_blank" rel="noopener">Full profile on GitHub</a>
+        </div>
+        <ul class="act-list" id="actList" aria-live="polite"><li class="act-empty">Loading recent activity from GitHub.</li></ul>
+      </div>
     </div>
   </section>
 
@@ -620,6 +687,17 @@
     </div>
     <p class="dlg-meta" id="dlgMeta" aria-live="polite"></p>
     <ul class="dlg-list" id="dlgList"></ul>
+  </dialog>
+
+  <dialog class="repo-dlg cmd-dlg" id="cmdDlg" aria-label="Command palette">
+    <div class="cmd-top">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.6-3.6"/></svg>
+      <label class="sr-only" for="cmdQ">Type a command or a repository name</label>
+      <input id="cmdQ" type="text" role="combobox" aria-expanded="true" aria-controls="cmdList" aria-autocomplete="list" placeholder="Jump to a section, start a game, find a repo" autocomplete="off" spellcheck="false">
+      <kbd class="cmd-esc">Esc</kbd>
+    </div>
+    <ul class="cmd-list" id="cmdList" role="listbox" aria-label="Commands"></ul>
+    <p class="cmd-foot"><span><kbd>↑</kbd><kbd>↓</kbd> choose</span><span><kbd>Enter</kbd> run</span><span><kbd>Esc</kbd> close</span></p>
   </dialog>
 
   <section class="typing" id="typing" aria-labelledby="typeTitle">
@@ -681,6 +759,7 @@
           <div class="tt-actions">
             <button type="button" class="tt-btn primary" id="ttNext">Next test</button>
             <button type="button" class="tt-btn" id="ttRetry">Retry same text</button>
+            <button type="button" class="tt-btn" id="ttShare">Save result image</button>
           </div>
         </div>
       </div>
@@ -723,6 +802,7 @@
                 <strong id="ovTitle">Stack</strong>
                 <span id="ovText">Clear lines to score. The board resets when it fills.</span>
                 <button type="button" class="start" id="startBtn">Start game</button>
+                <button type="button" class="share-btn" id="shareBtn" hidden>Save score image</button>
               </div>
             </div>
           </div>
@@ -783,7 +863,7 @@
   GitHub
 </a>
 
-<script src="/app.js?v=3" defer></script>
-<script src="/stack.js?v=14" defer></script>
+<script src="/app.js?v=7" defer></script>
+<script src="/stack.js?v=15" defer></script>
 </body>
 </html>
