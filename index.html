@@ -324,35 +324,6 @@
   .cmd-foot span{display:inline-flex;gap:4px;align-items:center}
   @media (hover:none),(pointer:coarse){ .cmd-foot,.cmd-esc{display:none} }
 
-  /* ---------- papan peringkat ---------- */
-  .lb-dlg{width:min(560px,calc(100% - 24px))}
-  .lb-form{margin:0 24px 14px;padding:14px;border:1px solid #e2e2e2;border-radius:16px;background:#fff}
-  .lb-your{font-size:.9rem;color:#2a2a2a}
-  .lb-your b{font-size:1.1rem}
-  .lb-row{margin-top:10px;display:grid;grid-template-columns:1fr auto;gap:8px 10px;align-items:end}
-  .lb-row label{grid-column:1/-1;font-size:.8rem;font-weight:600;color:#3a3a3a}
-  .lb-row input{min-height:46px;padding:0 12px;border:1.5px solid #d4d4d4;border-radius:12px;font:inherit;font-size:16px;background:#fff;color:#0a0a0a}
-  .lb-row input:focus-visible{outline:none;border-color:#0a0a0a}
-  .lb-send{min-height:46px;padding:0 18px;border-radius:12px;background:#0a0a0a;color:#fff;font-weight:700;font-size:.88rem;transition:background .2s,transform .12s}
-  .lb-send:hover{background:#262626}
-  .lb-send:active{transform:scale(.97)}
-  .lb-send:disabled{background:#8a8a8a}
-  .lb-msg{margin:0 24px 6px;font-size:.84rem;color:#3a3a3a}
-  .lb-msg:empty{display:none}
-  .lb-msg.err{color:#b42318}
-  .lb-list{list-style:none;margin:14px 0 0;padding:0 12px;overflow-y:auto;flex:1}
-  .lb-list li{display:grid;grid-template-columns:34px 1fr auto;gap:10px;align-items:center;padding:11px 12px;border-radius:12px;font-size:.94rem}
-  .lb-list li:nth-child(odd){background:#f1f1f1}
-  .lb-list .rk{font-weight:800;color:#6b6b6b;font-variant-numeric:tabular-nums}
-  .lb-list li:first-child .rk{color:#0a0a0a}
-  .lb-list .nm{font-weight:600;word-break:break-word}
-  .lb-list .sc{font-weight:700;font-variant-numeric:tabular-nums}
-  .lb-list .sc small{font-weight:500;color:#6b6b6b;margin-left:4px}
-  .lb-list li.me{outline:2px solid #5fd4d0;outline-offset:-2px}
-  .lb-list li.lb-empty{display:block;text-align:center;color:#5f5f5f;background:none}
-  .lb-note{padding:12px 24px 18px;font-size:.76rem;color:#6b6b6b}
-  .play .lb-open{width:100%}
-
   /* ---------- tes mengetik ---------- */
   .typing{padding:clamp(80px,11vw,130px) 22px 0;--acc:#5fd4d0}
   .typing .eyebrow{color:#a3a3a3}
@@ -527,7 +498,6 @@
     .play .play-stats .val,.play .stat-main .val{font-size:1rem;line-height:1.2}
     .play .play-stats .label{font-size:.66rem}
     .play .ctrl-row{grid-template-columns:46px;grid-auto-rows:46px}
-    .play .lb-open{display:none}
     .play .ctrl #pauseLbl{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
     .play .lbl-long{display:none}
     /* lima tombol berbagi lebar layar; Drop sedikit lebih lebar */
@@ -730,33 +700,6 @@
     <p class="cmd-foot"><span><kbd>↑</kbd><kbd>↓</kbd> choose</span><span><kbd>Enter</kbd> run</span><span><kbd>Esc</kbd> close</span></p>
   </dialog>
 
-  <dialog class="repo-dlg lb-dlg" id="lbDlg" aria-labelledby="lbTitle">
-    <div class="dlg-head">
-      <h2 id="lbTitle">Leaderboard</h2>
-      <button type="button" class="dlg-close" id="lbClose" aria-label="Close">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
-      </button>
-    </div>
-    <form class="lb-form" id="lbForm" novalidate hidden>
-      <p class="lb-your" id="lbYour"></p>
-      <div class="lb-row">
-        <label for="lbName">Your name</label>
-        <input id="lbName" name="name" type="text" minlength="2" maxlength="16" pattern="[A-Za-z0-9 _.\-]{2,16}" required autocomplete="nickname" spellcheck="false" placeholder="2 to 16 letters or numbers">
-        <button type="submit" class="lb-send" id="lbSend">Submit score</button>
-      </div>
-    </form>
-    <p class="lb-msg" id="lbMsg" role="status" aria-live="polite"></p>
-    <div class="dlg-tools">
-      <div class="dlg-filter" role="group" aria-label="Choose a board">
-        <button type="button" data-board="stack" aria-pressed="true">Stack</button>
-        <button type="button" data-board="typing-15" aria-pressed="false">Typing 15s</button>
-        <button type="button" data-board="typing-30" aria-pressed="false">30s</button>
-        <button type="button" data-board="typing-60" aria-pressed="false">60s</button>
-      </div>
-    </div>
-    <ol class="lb-list" id="lbList" aria-live="polite"></ol>
-    <p class="lb-note">Top 10 per board. Typing boards count time mode with common words and no extras. Scores are checked for obvious mistakes, but a browser game cannot fully verify them.</p>
-  </dialog>
 
   <section class="typing" id="typing" aria-labelledby="typeTitle">
     <div class="inner">
@@ -818,7 +761,6 @@
             <button type="button" class="tt-btn primary" id="ttNext">Next test</button>
             <button type="button" class="tt-btn" id="ttRetry">Retry same text</button>
             <button type="button" class="tt-btn" id="ttShare">Save result image</button>
-            <button type="button" class="tt-btn" id="ttSubmit" hidden>Submit to leaderboard</button>
           </div>
         </div>
       </div>
@@ -862,7 +804,6 @@
                 <span id="ovText">Clear lines to score. The board resets when it fills.</span>
                 <button type="button" class="start" id="startBtn">Start game</button>
                 <button type="button" class="share-btn" id="shareBtn" hidden>Save score image</button>
-                <button type="button" class="share-btn" id="lbBtn" hidden>Submit to leaderboard</button>
               </div>
             </div>
           </div>
@@ -886,9 +827,6 @@
                 <svg class="snd-off" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4zM17 9l5 6M22 9l-5 6"/></svg>
               </button>
             </div>
-            <button type="button" class="ctrl lb-open" id="lbOpenPlay">
-              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0zM7 6H4v1a3 3 0 0 0 3 3M17 6h3v1a3 3 0 0 1-3 3"/></svg><span>Leaderboard</span>
-            </button>
             <p class="keys-note">Pauses on its own when you scroll away.</p>
           </div>
 
@@ -926,7 +864,7 @@
   GitHub
 </a>
 
-<script src="/app.js?v=8" defer></script>
-<script src="/stack.js?v=16" defer></script>
+<script src="/app.js?v=9" defer></script>
+<script src="/stack.js?v=17" defer></script>
 </body>
 </html>

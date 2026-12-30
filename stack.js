@@ -315,7 +315,6 @@
     var dt = Math.min(100, t - (last || t));
     last = t;
     if (!paused){
-      playMs += dt;
       if (clearing){
         clearing.t += dt;
         if (clearing.t >= CLEAR_MS){ finishClear(); dropAcc = 0; }
@@ -343,8 +342,6 @@
     pauseBtn.disabled = false;
     setPauseUi(false);
     shareBtn.hidden = true;
-    lbBtn.hidden = true;
-    playMs = 0;
     well.classList.add("live");
     SFX.start();
     /* geser halaman supaya papan pas di tengah layar */
@@ -378,7 +375,6 @@
     paused = on;
     setPauseUi(on);
     shareBtn.hidden = !on;
-    lbBtn.hidden = !on || score < 1;
     well.classList.toggle("live", !on);
     overlay.hidden = !on;
     if (on){
@@ -397,16 +393,6 @@
       details:[lines + (lines === 1 ? " line" : " lines"), "level " + level, "best " + best],
       file:"zuan-stack-" + score
     });
-  });
-
-  /* kirim skor ke papan peringkat (muncul saat dijeda) */
-  var lbBtn = document.getElementById("lbBtn"), playMs = 0;
-  lbBtn.addEventListener("click", function(){
-    if (window.ZuanLB) window.ZuanLB.open({board:"stack", score:score, seconds:Math.round(playMs / 1000)});
-  });
-  document.getElementById("lbOpenPlay").addEventListener("click", function(){
-    if (running && !paused) setPaused(true);
-    if (window.ZuanLB) window.ZuanLB.open(running && score > 0 ? {board:"stack", score:score, seconds:Math.round(playMs / 1000)} : null);
   });
 
   startBtn.addEventListener("click", function(){
