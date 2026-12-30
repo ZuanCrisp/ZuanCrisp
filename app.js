@@ -567,6 +567,9 @@
       }
       drawChart(secs);
       lastResult = {net:net, acc:acc, raw:raw, label:label, secs:Math.round(secs)};
+      var fair = mode === "time" && !flags.punct && !flags.nums && !flags.repos && ["15", "30", "60"].indexOf(opt.time) >= 0 && net > 0;
+      lastResult.board = fair ? "typing-" + opt.time : null;
+      document.getElementById("ttSubmit").hidden = !fair;
 
       var bestEl = document.getElementById("ttBest"), key = "tt-best:" + label.replace(/ /g, ":"), best = 0;
       try { best = parseInt(localStorage.getItem(key), 10) || 0; } catch (e) {}
@@ -674,6 +677,9 @@
     document.getElementById("ttNext").addEventListener("click", function(){ reset(false); input.focus(); });
     document.getElementById("ttRetry").addEventListener("click", function(){ reset(true); input.focus(); });
     var lastResult = null;
+    document.getElementById("ttSubmit").addEventListener("click", function(){
+      if (lastResult && lastResult.board) window.ZuanLB.open({board:lastResult.board, score:lastResult.net, accuracy:lastResult.acc});
+    });
     document.getElementById("ttShare").addEventListener("click", function(){
       if (!lastResult) return;
       window.ZuanCard.save({
@@ -899,6 +905,100 @@
     }
   });
 
+  /* ---------- papan peringkat (Cloudflare Worker di /api/scores) ---------- */
+  window.ZuanLB = (function(){
+    var d = document.getElementById("lbDlg"), list = document.getElementById("lbList"), form = document.getElementById("lbForm");
+    var nameIn = document.getElementById("lbName"), msg = document.getElementById("lbMsg"), your = document.getElementById("lbYour"), send = document.getElementById("lbSend");
+    var board = "stack", pending = null, lastMine = null;
+    var UNIT = {"stack":"points", "typing-15":"wpm", "typing-30":"wpm", "typing-60":"wpm"};
+    var TITLE = {"stack":"Stack", "typing-15":"Typing 15s", "typing-30":"Typing 30s", "typing-60":"Typing 60s"};
+    try { nameIn.value = localStorage.getItem("lb-name") || ""; } catch (e) {}
+    function setBoard(b){
+      board = b;
+      d.querySelectorAll("[data-board]").forEach(function(x){ x.setAttribute("aria-pressed", x.getAttribute("data-board") === b ? "true" : "false"); });
+      load();
+    }
+    function row(text){ var li = document.createElement("li"); li.className = "lb-empty"; li.textContent = text; return li; }
+    function show(top){
+      list.textContent = "";
+      if (!top.length){ list.appendChild(row("No scores on this board yet. Be the first.")); return; }
+      top.forEach(function(e, i){
+        var li = document.createElement("li");
+        if (lastMine && lastMine.board === board && lastMine.rank === i + 1) li.className = "me";
+        var rk = document.createElement("span"); rk.className = "rk"; rk.textContent = (i + 1) + ".";
+        var nm = document.createElement("span"); nm.className = "nm"; nm.textContent = e.name;
+        var sc = document.createElement("span"); sc.className = "sc"; sc.textContent = e.score;
+        var un = document.createElement("small"); un.textContent = UNIT[board]; sc.appendChild(un);
+        li.appendChild(rk); li.appendChild(nm); li.appendChild(sc);
+        list.appendChild(li);
+      });
+    }
+    function load(){
+      list.textContent = "";
+      list.appendChild(row("Loading the " + TITLE[board] + " board."));
+      fetch("/api/scores?board=" + board)
+        .then(function(r){ if (r.status === 404) throw "offline"; if (!r.ok) throw "error"; return r.json(); })
+        .then(function(data){ show(data.top || []); })
+        .catch(function(e){
+          list.textContent = "";
+          list.appendChild(row(e === "offline" ? "The leaderboard is not live yet. Check back soon." : "The leaderboard could not be loaded right now."));
+        });
+    }
+    var ERRORS = {
+      bad_name:"Use 2 to 16 letters, numbers, spaces, dots, dashes or underscores.",
+      slow_down:"One submission per minute. Try again shortly.",
+      implausible:"This score looks off, so it was not saved.",
+      bad_score:"This score is outside the allowed range.",
+      forbidden:"Scores can only be sent from zuancrisp.web.id."
+    };
+    form.addEventListener("submit", function(e){
+      e.preventDefault();
+      if (!pending) return;
+      var name = nameIn.value.trim();
+      if (!nameIn.checkValidity()){ msg.className = "lb-msg err"; msg.textContent = ERRORS.bad_name; nameIn.focus(); return; }
+      try { localStorage.setItem("lb-name", name); } catch (err) {}
+      send.disabled = true; msg.className = "lb-msg"; msg.textContent = "Sending.";
+      var body = {board:pending.board, name:name, score:pending.score};
+      if (pending.seconds != null) body.seconds = pending.seconds;
+      if (pending.accuracy != null) body.accuracy = pending.accuracy;
+      fetch("/api/scores", {method:"POST", headers:{"content-type":"application/json"}, body:JSON.stringify(body)})
+        .then(function(r){ return r.json().catch(function(){ return {error: r.status === 404 ? "offline" : "error"}; }).then(function(j){ j.status = r.status; return j; }); })
+        .then(function(j){
+          send.disabled = false;
+          if (j.ok){
+            lastMine = {board:pending.board, rank:j.rank};
+            msg.className = "lb-msg";
+            msg.textContent = j.rank ? "Saved. You are number " + j.rank + " on " + TITLE[pending.board] + "." : "Saved, but it did not reach the top 10 this time.";
+            pending = null; form.hidden = true;
+            setBoard(lastMine.board);
+            return;
+          }
+          msg.className = "lb-msg err";
+          msg.textContent = j.error === "offline" ? "The leaderboard is not live yet, so the score was not sent." : (ERRORS[j.error] || "The score could not be sent right now.");
+        })
+        .catch(function(){ send.disabled = false; msg.className = "lb-msg err"; msg.textContent = "The score could not be sent right now."; });
+    });
+    d.querySelectorAll("[data-board]").forEach(function(b){ b.addEventListener("click", function(){ setBoard(b.getAttribute("data-board")); }); });
+    document.getElementById("lbClose").addEventListener("click", function(){ d.close(); });
+    d.addEventListener("click", function(e){ if (e.target === d) d.close(); });
+    d.addEventListener("close", function(){ document.documentElement.style.overflow = ""; });
+    function open(sub){
+      ["repoDlg", "cmdDlg"].forEach(function(id){ var o = document.getElementById(id); if (o && o.open) o.close(); });
+      pending = sub || null;
+      msg.textContent = ""; msg.className = "lb-msg";
+      form.hidden = !pending;
+      if (pending){
+        your.textContent = "Your score on " + TITLE[pending.board] + ": ";
+        var b = document.createElement("b"); b.textContent = pending.score + " " + UNIT[pending.board]; your.appendChild(b);
+      }
+      if (typeof d.showModal === "function"){ if (!d.open) d.showModal(); } else d.setAttribute("open", "");
+      document.documentElement.style.overflow = "hidden";
+      setBoard(pending ? pending.board : board);
+      (pending ? nameIn : d.querySelector('[data-board][aria-pressed="true"]')).focus();
+    }
+    return {open:open};
+  })();
+
   /* ---------- command palette (Ctrl+K) ---------- */
   var cmdDlg = document.getElementById("cmdDlg"), cmdQ = document.getElementById("cmdQ"), cmdList = document.getElementById("cmdList");
   var cmdItems = [], cmdSel = 0;
@@ -915,6 +1015,7 @@
     {sec:"Actions", label:"Start a typing test", icon:"type", keys:"typing start test wpm", run:function(){ scrollToId("typing"); setTimeout(function(){ document.getElementById("ttCover").click(); }, reduceMotion ? 0 : 450); }},
     {sec:"Actions", label:"Play Stack", icon:"play", keys:"game stack play blocks start", run:function(){ scrollToId("play"); setTimeout(function(){ var b = document.getElementById("startBtn"); if (b && !document.getElementById("overlay").hidden) b.click(); }, reduceMotion ? 0 : 450); }},
     {sec:"Actions", label:"Search all repositories", icon:"search", keys:"search repositories repos find all", hint:"/", run:function(){ openDlg(); }},
+    {sec:"Actions", label:"Open leaderboard", icon:"play", keys:"leaderboard scores top rank high", run:function(){ window.ZuanLB.open(); }},
     {sec:"Actions", label:"Open GitHub profile", icon:"gh", keys:"github profile open", hint:"new tab", run:function(){ window.open("https://github.com/" + USER, "_blank", "noopener"); }}
   ];
   function svgIcon(name){
