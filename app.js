@@ -26,6 +26,28 @@
   };
   function langColor(name){ return LANG_COLORS[name] || "#9a9a9a"; }
 
+  /* data GitHub disimpan 15 menit di browser pengunjung: mengurangi permintaan (batas 60/jam per IP)
+     dan memakai data terakhir kalau GitHub sedang menolak */
+  var GH_TTL = 15 * 60 * 1000;
+  function ghJSON(url, slim){
+    var key = "gh:" + url, cached = null;
+    try { cached = JSON.parse(localStorage.getItem(key)); } catch (e) {}
+    if (cached && Date.now() - cached.t < GH_TTL) return Promise.resolve(cached.d);
+    return fetch(url)
+      .then(function(r){ if (!r.ok) throw 0; return r.json(); })
+      .then(function(data){
+        var d = slim ? slim(data) : data;
+        try { localStorage.setItem(key, JSON.stringify({t:Date.now(), d:d})); } catch (e) {}
+        return d;
+      })
+      .catch(function(e){ if (cached) return cached.d; throw e; });
+  }
+  function slimRepos(list){
+    return list.map(function(r){
+      return {name:r.name, html_url:r.html_url, description:r.description, language:r.language, stargazers_count:r.stargazers_count, pushed_at:r.pushed_at, fork:r.fork, archived:r.archived, topics:r.topics || []};
+    });
+  }
+
   /* kartu skor 1200x630 yang bisa diunduh atau dibagikan; dipakai tes mengetik dan Stack */
   window.ZuanCard = {
     save: function(o){
@@ -749,11 +771,12 @@
     }
     actList.appendChild(li);
   }
-  fetch("https://api.github.com/users/" + USER + "/events/public?per_page=40")
-    .then(function(r){ if (!r.ok) throw 0; return r.json(); })
-    .then(function(events){
-      var items = [];
-      events.forEach(function(ev){ var d = describe(ev); if (d && items.length < 7){ d.at = ev.created_at; items.push(d); } });
+  ghJSON("https://api.github.com/users/" + USER + "/events/public?per_page=40", function(events){
+      var out = [];
+      events.forEach(function(ev){ var d = describe(ev); if (d && out.length < 7){ d.at = ev.created_at; out.push(d); } });
+      return out;
+    })
+    .then(function(items){
       if (!items.length){ actMessage("No public activity in the last few weeks.", true); return; }
       actList.textContent = "";
       items.forEach(function(it){
@@ -772,8 +795,7 @@
     .catch(function(){ actMessage("Recent activity could not be loaded right now.", true); });
 
   /* profil */
-  fetch("https://api.github.com/users/" + USER)
-    .then(function(r){ if (!r.ok) throw 0; return r.json(); })
+  ghJSON("https://api.github.com/users/" + USER, function(u){ return {name:u.name, bio:u.bio, public_repos:u.public_repos, followers:u.followers}; })
     .then(function(u){
       if (u.name) document.getElementById("name").textContent = u.name.split(" ")[0];
       if (u.bio)  document.getElementById("bio").textContent = u.bio;
@@ -1006,8 +1028,7 @@
 
   /* repo: ambil semua halaman (100 per halaman, maks. 5 halaman) */
   function fetchRepos(page, acc){
-    return fetch("https://api.github.com/users/" + USER + "/repos?per_page=100&sort=pushed&page=" + page)
-      .then(function(r){ if (!r.ok) throw 0; return r.json(); })
+    return ghJSON("https://api.github.com/users/" + USER + "/repos?per_page=100&sort=pushed&page=" + page, slimRepos)
       .then(function(list){
         acc = acc.concat(list);
         return list.length === 100 && page < 5 ? fetchRepos(page + 1, acc) : acc;
