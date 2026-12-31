@@ -341,6 +341,7 @@
     overlay.hidden = true;
     pauseBtn.disabled = false;
     setPauseUi(false);
+    shareBtn.hidden = true;
     well.classList.add("live");
     SFX.start();
     /* geser halaman supaya papan pas di tengah layar */
@@ -373,6 +374,7 @@
     if (!running) return;
     paused = on;
     setPauseUi(on);
+    shareBtn.hidden = !on;
     well.classList.toggle("live", !on);
     overlay.hidden = !on;
     if (on){
@@ -381,6 +383,17 @@
       startBtn.textContent = "Resume";
     }
   }
+
+  /* simpan skor sebagai gambar (tombol muncul saat game dijeda) */
+  var shareBtn = document.getElementById("shareBtn");
+  shareBtn.addEventListener("click", function(){
+    if (!window.ZuanCard) return;
+    window.ZuanCard.save({
+      kind:"Stack", value:score, unit:"points",
+      details:[lines + (lines === 1 ? " line" : " lines"), "level " + level, "best " + best],
+      file:"zuan-stack-" + score
+    });
+  });
 
   startBtn.addEventListener("click", function(){
     if (running && paused) setPaused(false);
